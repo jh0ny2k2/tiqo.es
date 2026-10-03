@@ -141,9 +141,9 @@ function Logo({ dark = false }: { dark?: boolean }) {
 /* ── Product illustration (pure HTML/CSS) ── */
 function HeroMockup() {
   const cols = [
-    { day: 'LUN 12', apts: [{ top: 8, h: 18, c: 'bg-blue-100 border-blue-200 text-blue-800', n: 'Corte + barba', t: '09:30' }, { top: 46, h: 12, c: 'bg-violet-100 border-violet-200 text-violet-800', n: 'Corte', t: '12:00' }] },
-    { day: 'MAR 13', apts: [{ top: 20, h: 12, c: 'bg-emerald-100 border-emerald-200 text-emerald-800', n: 'Afeitado', t: '10:30' }, { top: 60, h: 18, c: 'bg-blue-100 border-blue-200 text-blue-800', n: 'Degradado', t: '15:00' }] },
-    { day: 'MIÉ 14', apts: [{ top: 4, h: 12, c: 'bg-amber-100 border-amber-200 text-amber-800', n: 'Corte niño', t: '09:00' }, { top: 34, h: 18, c: 'bg-violet-100 border-violet-200 text-violet-800', n: 'Corte + barba', t: '11:30' }, { top: 70, h: 12, c: 'bg-emerald-100 border-emerald-200 text-emerald-800', n: 'Barba', t: '17:00' }] },
+    { day: 'LUN 12', apts: [{ top: 8, h: 18, c: 'bg-blue-100 border-blue-200 text-blue-800', n: 'Corte + barba', t: '09:30' }, { top: 46, h: 15, c: 'bg-violet-100 border-violet-200 text-violet-800', n: 'Corte', t: '12:00' }] },
+    { day: 'MAR 13', apts: [{ top: 20, h: 15, c: 'bg-emerald-100 border-emerald-200 text-emerald-800', n: 'Afeitado', t: '10:30' }, { top: 60, h: 18, c: 'bg-blue-100 border-blue-200 text-blue-800', n: 'Degradado', t: '15:00' }] },
+    { day: 'MIÉ 14', apts: [{ top: 4, h: 15, c: 'bg-amber-100 border-amber-200 text-amber-800', n: 'Corte niño', t: '09:00' }, { top: 34, h: 18, c: 'bg-violet-100 border-violet-200 text-violet-800', n: 'Corte + barba', t: '11:30' }, { top: 70, h: 15, c: 'bg-emerald-100 border-emerald-200 text-emerald-800', n: 'Barba', t: '17:00' }] },
     { day: 'JUE 15', apts: [{ top: 26, h: 18, c: 'bg-blue-100 border-blue-200 text-blue-800', n: 'Tinte', t: '11:00' }] },
   ]
   return (
@@ -278,7 +278,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-3xl text-center">
           <a href="#precios" className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 shadow-sm hover:border-zinc-300">
             <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            30 días gratis · sin tarjeta · sin comisiones por reserva
+            30 días gratis · sin tarjeta<span className="hidden sm:inline"> · sin comisiones por reserva</span>
             <ArrowRight className="h-3 w-3" />
           </a>
           <h1 className="mt-6 text-[2.6rem] font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
@@ -355,8 +355,8 @@ export default function LandingPage() {
               {[
                 'Calendario por día o por semana, con cada profesional en su color',
                 'Confirma, completa o marca "no presentado" en un toque',
-                'Ingresos de hoy y de la semana nada más entrar',
-                'Fichas de clientes con su historial de visitas',
+                'Citas de hoy e ingresos de la semana nada más entrar',
+                'Lista de clientes con sus visitas y su última cita',
                 'Horarios por día y política de cancelación a tu medida',
               ].map((t) => (
                 <li key={t} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />{t}</li>
