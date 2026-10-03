@@ -3,4 +3,4 @@
   # the Supabase anon key is protected by Row Level Security, not by secrecy.
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_SUPPORT_EMAIL"
   # Turbopack's build cache stores env values; it is reused between builds but never published.
-  SECRETS_SCAN_OMIT_PATHS = ".next/cache"
+  SECRETS_SCAN_OMIT_PATHS = ".netlify/.next/cache/**,.next/cache/**,.netlify/.next/cache"
