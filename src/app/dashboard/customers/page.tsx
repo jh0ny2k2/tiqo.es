@@ -22,18 +22,19 @@ export default async function CustomersPage() {
   const { businessId } = await getCurrentBusiness()
   const membership = { business_id: businessId }
 
-  const { data: customersRaw } = await supabase
-    .from('customers')
-    .select('id, name, email, phone, notes, created_at')
-    .eq('business_id', membership.business_id)
-    .order('name')
-
-  const { data: apts } = await supabase
-    .from('appointments')
-    .select('customer_id, start_time')
-    .eq('business_id', membership.business_id)
-    .neq('status', 'cancelled')
-    .order('start_time', { ascending: false })
+  const [{ data: customersRaw }, { data: apts }] = await Promise.all([
+    supabase
+      .from('customers')
+      .select('id, name, email, phone, notes, created_at')
+      .eq('business_id', membership.business_id)
+      .order('name'),
+    supabase
+      .from('appointments')
+      .select('customer_id, start_time')
+      .eq('business_id', membership.business_id)
+      .neq('status', 'cancelled')
+      .order('start_time', { ascending: false }),
+  ])
 
   const customers = (customersRaw ?? []) as CustomerRow[]
   const aptRows = (apts ?? []) as AptCountRow[]

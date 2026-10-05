@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getSessionUser } from '@/lib/supabase/server'
 import { BookingFlow } from '@/components/booking/booking-flow'
 import { Scissors, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -14,9 +14,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const { service: serviceId } = await searchParams
   const supabase = await createClient()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) {
     redirect(`/auth/login?redirectTo=/negocio/${slug}/reservar${serviceId ? `?service=${serviceId}` : ''}`)
@@ -35,7 +33,15 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   if (!business) notFound()
 
-  const { data: effectivePlan } = await supabase.rpc('business_effective_plan', { bid: business.id })
+  const [{ data: effectivePlan }, { data: existingCustomer }] = await Promise.all([
+    supabase.rpc('business_effective_plan', { bid: business.id }),
+    supabase
+      .from('customers')
+      .select('id')
+      .eq('business_id', business.id)
+      .eq('user_id', user.id)
+      .maybeSingle(),
+  ])
 
   if (effectivePlan === 'expired') {
     return (
@@ -60,13 +66,6 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const activeEmployees = (business.employees ?? []).filter((e: { is_active: boolean }) => e.is_active)
 
   // Ensure customer record exists for this business
-  const { data: existingCustomer } = await supabase
-    .from('customers')
-    .select('id')
-    .eq('business_id', business.id)
-    .eq('user_id', user.id)
-    .single()
-
   let customerId = existingCustomer?.id
 
   if (!customerId) {

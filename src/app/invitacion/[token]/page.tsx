@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Scissors, Users, AlertCircle } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/supabase/server'
 import { findInvitation } from '@/lib/invitations'
 import { AcceptInvitationButton } from './accept-button'
 
@@ -52,8 +52,7 @@ export default async function InvitationPage({ params }: Props) {
     )
   }
 
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   const here = `/invitacion/${token}`
   const emailMatches = user && (user.email ?? '').toLowerCase() === invitation.email.toLowerCase()
 

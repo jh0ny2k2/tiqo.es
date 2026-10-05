@@ -21,28 +21,28 @@ export default async function EmployeesPage() {
   const { businessId, plan } = await requireOwner()
   const membership = { business_id: businessId }
 
-  const { data: empsRaw } = await supabase
-    .from('employees')
-    .select('*, employee_services(service_id, services(name))')
-    .eq('business_id', membership.business_id)
-    .order('name')
-
-  const { data: svcsRaw } = await supabase
-    .from('services')
-    .select('id, name')
-    .eq('business_id', membership.business_id)
-    .eq('is_active', true)
+  const [{ data: empsRaw }, { data: svcsRaw }, { data: invitesRaw }] = await Promise.all([
+    supabase
+      .from('employees')
+      .select('*, employee_services(service_id, services(name))')
+      .eq('business_id', membership.business_id)
+      .order('name'),
+    supabase
+      .from('services')
+      .select('id, name')
+      .eq('business_id', membership.business_id)
+      .eq('is_active', true),
+    supabase
+      .from('employee_invitations')
+      .select('employee_id, email')
+      .eq('business_id', membership.business_id)
+      .is('accepted_at', null)
+      .is('revoked_at', null)
+      .gt('expires_at', new Date().toISOString()),
+  ])
 
   const employees = (empsRaw ?? []) as EmpWithServices[]
   const services  = (svcsRaw ?? []) as { id: string; name: string }[]
-
-  const { data: invitesRaw } = await supabase
-    .from('employee_invitations')
-    .select('employee_id, email')
-    .eq('business_id', membership.business_id)
-    .is('accepted_at', null)
-    .is('revoked_at', null)
-    .gt('expires_at', new Date().toISOString())
   const pendingInvites = new Map(
     ((invitesRaw ?? []) as { employee_id: string; email: string }[]).map((i) => [i.employee_id, i.email])
   )

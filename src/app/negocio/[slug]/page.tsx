@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { cache } from 'react'
+import { createPublicClient } from '@/lib/supabase/public'
 import { MapPin, Phone, Mail, Clock, Star, ChevronRight, Scissors } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
@@ -11,28 +12,15 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('businesses')
-    .select('name, description')
-    .eq('slug', slug)
-    .single()
+// Cached and regenerated at most once a minute; owners' edits show up within 60 s.
+export const revalidate = 60
 
-  if (!data) return { title: 'Negocio no encontrado' }
-
-  return {
-    title: data.name,
-    description: data.description ?? undefined,
-  }
+export function generateStaticParams() {
+  return []
 }
 
-export default async function BusinessPublicPage({ params }: Props) {
-  const { slug } = await params
-  const supabase = await createClient()
-
-  const { data: business } = await supabase
+const getPublicBusiness = cache(async (slug: string) => {
+  const { data } = await createPublicClient()
     .from('businesses')
     .select(`
       *,
@@ -42,7 +30,24 @@ export default async function BusinessPublicPage({ params }: Props) {
     `)
     .eq('slug', slug)
     .eq('is_active', true)
-    .single()
+    .maybeSingle()
+  return data
+})
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const data = await getPublicBusiness(slug)
+  if (!data) return { title: 'Negocio no encontrado' }
+  return {
+    title: data.name,
+    description: data.description ?? undefined,
+  }
+}
+
+export default async function BusinessPublicPage({ params }: Props) {
+  const { slug } = await params
+  const supabase = createPublicClient()
+  const business = await getPublicBusiness(slug)
 
   if (!business) notFound()
 

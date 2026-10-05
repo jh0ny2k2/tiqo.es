@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getSessionUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { StatusBadge } from '@/components/ui/badge'
 import { Avatar } from '@/components/ui/avatar'
@@ -32,7 +32,7 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
   const { deposit } = await searchParams
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) redirect('/auth/login?redirectTo=/mi-cuenta/citas')
 
   const { data: customerIds } = await supabase

@@ -13,6 +13,16 @@ interface Props {
 
 const ORDER: PlanId[] = ['free', 'pro', 'business']
 
+// Shown to the owner; the technical hints help when switching Stripe test/live keys.
+const BILLING_ERRORS: Record<string, string> = {
+  not_configured: 'Los pagos todavía no están configurados en la plataforma.',
+  price_missing: 'No se encuentra el precio del plan en Stripe. Revisa que STRIPE_PRICE_PRO / STRIPE_PRICE_BUSINESS sean del mismo modo (prueba o real) que STRIPE_SECRET_KEY.',
+  bad_key: 'La clave de Stripe no es válida. Revisa STRIPE_SECRET_KEY.',
+  customer_missing: 'Tu cliente de Stripe no existe en este modo. Pulsa de nuevo para crear uno nuevo.',
+  portal_missing: 'El portal de clientes de Stripe no está activado en este modo.',
+  checkout: 'No pudimos iniciar el pago. Inténtalo de nuevo en unos minutos.',
+}
+
 export default async function BillingPage({ searchParams }: Props) {
   const params = await searchParams
   const ctx = await requireOwner()
@@ -49,9 +59,9 @@ export default async function BillingPage({ searchParams }: Props) {
       {(params.error || !stripeReady) && (
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          {stripeReady
-            ? 'No pudimos iniciar el pago. Inténtalo de nuevo en unos minutos.'
-            : 'Los pagos todavía no están configurados en la plataforma (faltan las claves de Stripe).'}
+          {!stripeReady
+            ? 'Los pagos todavía no están configurados en la plataforma (faltan las claves de Stripe).'
+            : BILLING_ERRORS[params.error ?? ''] ?? 'No pudimos iniciar el pago. Inténtalo de nuevo en unos minutos.'}
         </div>
       )}
 

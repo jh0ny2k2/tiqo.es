@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getSessionUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { CustomerNav } from '@/components/customer/customer-nav'
 import { BusinessGrid } from './business-grid'
@@ -6,7 +6,7 @@ import { BusinessGrid } from './business-grid'
 export default async function ExplorarPage() {
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) redirect('/auth/login?redirectTo=/explorar')
 
   const { data: businesses } = await supabase
