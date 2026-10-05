@@ -4,6 +4,7 @@ import { cache } from 'react'
 import { createPublicClient } from '@/lib/supabase/public'
 import { MapPin, Phone, Mail, Clock, Star, ChevronRight, Scissors } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ShareButton } from '@/components/share-button'
 import { Avatar } from '@/components/ui/avatar'
 import { formatPrice, formatDuration, getDayName } from '@/lib/utils'
 import type { Metadata } from 'next'
@@ -71,6 +72,8 @@ export default async function BusinessPublicPage({ params }: Props) {
       .limit(6),
     supabase.rpc('business_effective_plan', { bid: business.id }),
   ])
+
+  const publicUrl = `${(process.env.NEXT_PUBLIC_APP_URL ?? 'https://tiqo.es').replace(/\/$/, '')}/negocio/${slug}`
 
   const brandColor: string | null =
     (effectivePlan === 'pro' || effectivePlan === 'business') && business.brand_color ? business.brand_color : null
@@ -171,9 +174,12 @@ export default async function BusinessPublicPage({ params }: Props) {
                 )}
               </div>
             </div>
-            <Link href={`/negocio/${slug}/reservar`} className="shrink-0 mt-1">
-              <Button size="sm" style={brandStyle}>Reservar cita</Button>
-            </Link>
+            <div className="mt-1 flex shrink-0 flex-col-reverse items-end gap-2 sm:flex-row sm:items-center">
+              <ShareButton url={publicUrl} title={business.name} slug={slug} className="py-1.5" />
+              <Link href={`/negocio/${slug}/reservar`}>
+                <Button size="sm" style={brandStyle}>Reservar cita</Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
