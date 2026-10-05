@@ -42,7 +42,7 @@ export function EmployeeAccess({ employeeId, employeeEmail, hasAccess, pendingEm
 
   return (
     <div className="mt-4 rounded-xl border border-zinc-100 bg-zinc-50/60 p-3">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Acceso al panel</p>
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Acceso al panel</p>
 
       {/* Status */}
       {hasAccess ? (
@@ -77,7 +77,7 @@ export function EmployeeAccess({ employeeId, employeeEmail, hasAccess, pendingEm
               <Lock className="h-3 w-3 text-amber-500" /> Dar acceso (plan Pro)
             </Link>
           ) : !isActive ? (
-            <p className="text-xs text-zinc-400">Activa al empleado para poder invitarle.</p>
+            <p className="text-xs text-zinc-500">Activa al empleado para poder invitarle.</p>
           ) : (
             <button
               type="button"
@@ -118,7 +118,7 @@ export function EmployeeAccess({ employeeId, employeeEmail, hasAccess, pendingEm
               Cancelar
             </button>
           </div>
-          <p className="text-[11px] text-zinc-400">Verá solo sus propias citas. Podrás quitarle el acceso cuando quieras.</p>
+          <p className="text-[11px] text-zinc-500">Verá solo sus propias citas. Podrás quitarle el acceso cuando quieras.</p>
         </div>
       )}
 

@@ -75,7 +75,7 @@ export default async function BillingPage({ searchParams }: Props) {
             <Sparkles className={cn('h-5 w-5', plan.expired ? 'text-red-500' : plan.isTrial ? 'text-amber-500' : 'text-white')} />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Plan actual</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Plan actual</p>
             <p className="text-lg font-bold text-zinc-900">{currentName}</p>
             <p className="text-sm text-zinc-500">
               {plan.expired && 'Tu prueba ha terminado. Elige un plan para seguir.'}
@@ -121,10 +121,10 @@ export default async function BillingPage({ searchParams }: Props) {
                 </span>
               )}
               <p className={cn('text-sm font-semibold', highlight ? 'text-white' : 'text-zinc-900')}>{p.name}</p>
-              <p className={cn('text-xs', highlight ? 'text-zinc-400' : 'text-zinc-500')}>{p.tagline}</p>
+              <p className={cn('text-xs', highlight ? 'text-zinc-500' : 'text-zinc-500')}>{p.tagline}</p>
               <p className="mt-4 text-4xl font-black tracking-tight">
                 {id === 'free' ? 'Gratis' : `${formatPlanPrice(p.priceCents)}€`}
-                {paid && <span className={cn('text-sm font-normal', highlight ? 'text-zinc-400' : 'text-zinc-500')}> /mes</span>}
+                {paid && <span className={cn('text-sm font-normal', highlight ? 'text-zinc-500' : 'text-zinc-500')}> /mes</span>}
               </p>
 
               <ul className="mt-5 flex-1 space-y-2.5">
@@ -145,7 +145,7 @@ export default async function BillingPage({ searchParams }: Props) {
                     Plan actual
                   </div>
                 ) : !paid ? (
-                  <div className="rounded-xl py-2.5 text-center text-xs text-zinc-400">
+                  <div className="rounded-xl py-2.5 text-center text-xs text-zinc-500">
                     Solo disponible al registrarte
                   </div>
                 ) : (
@@ -168,7 +168,7 @@ export default async function BillingPage({ searchParams }: Props) {
         })}
       </div>
 
-      <p className="text-center text-xs text-zinc-400">
+      <p className="text-center text-xs text-zinc-500">
         Sin permanencia: cancela cuando quieras desde “Gestionar suscripción”.
       </p>
 

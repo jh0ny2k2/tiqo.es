@@ -65,7 +65,7 @@ export function AppointmentActions({ appointmentId, currentStatus }: Props) {
         onClick={() => (open ? close() : setOpen(true))}
         disabled={pending}
         aria-label="Opciones de la cita"
-        className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors disabled:opacity-50"
+        className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 transition-colors disabled:opacity-50"
       >
         <MoreVertical className="h-4 w-4" />
       </button>

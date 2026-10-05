@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Calendar, CalendarCheck, BarChart3,
   Scissors, Users, UserRound, Settings, CreditCard, KeyRound,
-  ExternalLink, Zap, Check, Plus, Menu, X,
+  ExternalLink, Zap, Check, Plus, Menu, X, LifeBuoy,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PLANS, type PlanState } from '@/lib/plans'
@@ -52,6 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/dashboard/settings', label: 'Configuración',     icon: Settings,   ownerOnly: true },
       { href: '/dashboard/billing',  label: 'Plan y facturación', icon: CreditCard, ownerOnly: true },
       { href: '/dashboard/api',      label: 'API',               icon: KeyRound,   ownerOnly: true },
+      { href: '/ayuda',              label: 'Ayuda',             icon: LifeBuoy },
     ],
   },
 ]
@@ -276,7 +277,7 @@ function MobileNav({ business, isOwner, locations, canAddLocation, items, planLa
                 href={item.href}
                 className={cn(
                   'flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors',
-                  active ? 'text-zinc-900' : 'text-zinc-400'
+                  active ? 'text-zinc-900' : 'text-zinc-500'
                 )}
               >
                 <item.icon className={cn('h-5 w-5', active && 'text-zinc-900')} />
@@ -289,7 +290,7 @@ function MobileNav({ business, isOwner, locations, canAddLocation, items, planLa
             onClick={() => setOpen(true)}
             className={cn(
               'flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors',
-              moreActive || open ? 'text-zinc-900' : 'text-zinc-400'
+              moreActive || open ? 'text-zinc-900' : 'text-zinc-500'
             )}
           >
             <Menu className="h-5 w-5" />
@@ -338,7 +339,7 @@ function MobileNav({ business, isOwner, locations, canAddLocation, items, planLa
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-zinc-900">{loc.name}</p>
-                          <p className="truncate text-xs text-zinc-400">
+                          <p className="truncate text-xs text-zinc-500">
                             {current ? (isOwner ? 'Propietario · local actual' : 'Empleado · local actual') : `Cambiar a este local${loc.city ? ` · ${loc.city}` : ''}`}
                           </p>
                         </div>
@@ -391,7 +392,7 @@ function MobileNav({ business, isOwner, locations, canAddLocation, items, planLa
                   target="_blank"
                   className="flex items-center gap-3 rounded-2xl border border-zinc-100 p-3 text-sm font-medium text-zinc-700 active:bg-zinc-50"
                 >
-                  <ExternalLink className="h-4 w-4 text-zinc-400" />
+                  <ExternalLink className="h-4 w-4 text-zinc-500" />
                   Ver mi página pública
                 </Link>
                 {isOwner && (

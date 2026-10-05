@@ -137,7 +137,7 @@ export default function OnboardingPage() {
           </form>
         </div>
 
-        <p className="mt-4 text-center text-xs text-zinc-400">
+        <p className="mt-4 text-center text-xs text-zinc-500">
           Podrás editar todos los datos más tarde desde el panel de control
         </p>
       </div>

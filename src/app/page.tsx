@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import {
   Scissors, Calendar, Users, Bell, BarChart3, Check, ChevronDown, Shield, Smartphone,
   CreditCard, MapPin, KeyRound, Palette, Globe, MessageCircle, RotateCcw, Mail,
@@ -7,6 +8,10 @@ import {
 import { PLANS, formatPlanPrice, hasFeature, type Feature, type PlanId } from '@/lib/plans'
 import { LEGAL, LEGAL_LINKS } from '@/lib/legal'
 
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+}
+
 const PLAN_ORDER: PlanId[] = ['free', 'pro', 'business']
 
 const NAV = [
@@ -14,6 +19,7 @@ const NAV = [
   { href: '#como-funciona', label: 'Cómo funciona' },
   { href: '#precios', label: 'Precios' },
   { href: '#faq', label: 'Preguntas' },
+  { href: '/contacto', label: 'Contacto' },
 ]
 
 const HIGHLIGHTS = [
@@ -147,7 +153,7 @@ function HeroMockup() {
     { day: 'JUE 15', apts: [{ top: 26, h: 18, c: 'bg-blue-100 border-blue-200 text-blue-800', n: 'Tinte', t: '11:00' }] },
   ]
   return (
-    <div className="relative mx-auto mt-16 max-w-5xl">
+    <div className="relative mx-auto mt-16 max-w-5xl" aria-hidden="true">
       <div className="absolute -inset-x-6 -top-6 -bottom-10 -z-10 rounded-[2.5rem] bg-gradient-to-b from-amber-100/50 via-zinc-100/60 to-transparent blur-2xl" />
 
       {/* Desktop app window */}
@@ -156,7 +162,7 @@ function HeroMockup() {
           <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-          <span className="ml-4 hidden rounded-md bg-white px-3 py-0.5 text-[11px] text-zinc-400 ring-1 ring-zinc-200 sm:block">
+          <span className="ml-4 hidden rounded-md bg-white px-3 py-0.5 text-[11px] text-zinc-500 ring-1 ring-zinc-200 sm:block">
             tiqo.es/dashboard/calendar
           </span>
         </div>
@@ -180,7 +186,7 @@ function HeroMockup() {
             <div className="grid grid-cols-[32px_repeat(4,1fr)] gap-x-1.5 text-left sm:grid-cols-[36px_repeat(4,1fr)]">
               <div />
               {cols.map((c) => (
-                <div key={c.day} className="pb-2 text-center text-[10px] font-semibold text-zinc-400">{c.day}</div>
+                <div key={c.day} className="pb-2 text-center text-[10px] font-semibold text-zinc-500">{c.day}</div>
               ))}
               <div className="relative h-56">
                 {['09', '11', '13', '15', '17'].map((h, i) => (
@@ -209,7 +215,7 @@ function HeroMockup() {
       {/* Phone booking */}
       <div className="absolute -bottom-10 -right-2 hidden w-52 rounded-[2rem] border-[6px] border-zinc-900 bg-white p-3 shadow-2xl sm:block lg:-right-10">
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-zinc-200" />
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Elige hora</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Elige hora</p>
         <p className="text-sm font-bold text-zinc-900">Martes 13</p>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {['09:00', '09:30', '11:00', '11:30', '12:00', '16:30'].map((t, i) => (
@@ -316,7 +322,7 @@ export default function LandingPage() {
       {/* ── For who ── */}
       <section className="border-y border-zinc-100 bg-zinc-50/60 px-4 py-8">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-zinc-500">
-          <span className="font-medium text-zinc-400">Pensado para</span>
+          <span className="font-medium text-zinc-500">Pensado para</span>
           {['Barberías', 'Peluquerías', 'Centros de uñas', 'Estética', 'Spa y masajes'].map((c) => (
             <span key={c} className="font-semibold text-zinc-700">{c}</span>
           ))}
@@ -327,7 +333,7 @@ export default function LandingPage() {
       <section id="funciones" className="scroll-mt-20 px-4 py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-amber-600">Todo incluido desde el primer día</p>
+            <p className="text-sm font-semibold text-amber-700">Todo incluido desde el primer día</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Lo que necesitas para no perder ni una cita</h2>
             <p className="mt-4 text-zinc-500">Sin hojas de papel, sin WhatsApps a deshoras y sin huecos vacíos por olvidos.</p>
           </div>
@@ -364,7 +370,7 @@ export default function LandingPage() {
             </ul>
           </div>
           <div className="rounded-3xl border border-zinc-100 bg-gradient-to-br from-amber-50 to-white p-8 sm:p-10">
-            <p className="text-sm font-semibold text-amber-600">Para tus clientes</p>
+            <p className="text-sm font-semibold text-amber-700">Para tus clientes</p>
             <h3 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Reservar contigo, en menos de un minuto</h3>
             <ul className="mt-6 space-y-3 text-sm text-zinc-600">
               {[
@@ -374,7 +380,7 @@ export default function LandingPage() {
                 'Cancelan ellos mismos si no pueden venir, dentro de tu plazo',
                 'Descubren tu negocio en el buscador de Tiqo',
               ].map((t) => (
-                <li key={t} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />{t}</li>
+                <li key={t} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />{t}</li>
               ))}
             </ul>
           </div>
@@ -385,7 +391,7 @@ export default function LandingPage() {
       <section className="bg-zinc-50 px-4 py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-amber-600">Cuando tu negocio crece</p>
+            <p className="text-sm font-semibold text-amber-700">Cuando tu negocio crece</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Herramientas para ir un paso más allá</h2>
             <p className="mt-4 text-zinc-500">Activa lo que necesites cuando lo necesites, cambiando de plan desde el panel.</p>
           </div>
@@ -410,7 +416,7 @@ export default function LandingPage() {
       <section id="como-funciona" className="scroll-mt-20 px-4 py-24">
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-amber-600">Empieza hoy</p>
+            <p className="text-sm font-semibold text-amber-700">Empieza hoy</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Funcionando en 3 pasos</h2>
           </div>
           <div className="relative mt-14 grid gap-10 sm:grid-cols-3 sm:gap-6">
@@ -432,7 +438,7 @@ export default function LandingPage() {
       <section id="precios" className="scroll-mt-20 bg-zinc-50 px-4 py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-amber-600">Precios</p>
+            <p className="text-sm font-semibold text-amber-700">Precios</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Un precio claro. Sin sorpresas.</h2>
             <p className="mt-4 text-zinc-500">Empieza con 30 días gratis. Sin permanencia ni comisiones por reserva.</p>
           </div>
@@ -454,9 +460,9 @@ export default function LandingPage() {
                     </span>
                   )}
                   <p className="text-lg font-bold">{p.name}</p>
-                  <p className={`text-sm ${featured ? 'text-zinc-400' : 'text-zinc-500'}`}>{p.tagline}</p>
+                  <p className={`text-sm ${featured ? 'text-zinc-500' : 'text-zinc-500'}`}>{p.tagline}</p>
                   <p className="mt-6 text-5xl font-black tracking-tight"><PriceTag id={id} /></p>
-                  <p className={`mt-1 text-xs ${featured ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                  <p className={`mt-1 text-xs ${featured ? 'text-zinc-500' : 'text-zinc-500'}`}>
                     {id === 'free' ? 'Durante 30 días' : 'Se renueva cada mes · cancela cuando quieras'}
                   </p>
                   <ul className="mt-7 flex-1 space-y-3">
@@ -489,7 +495,7 @@ export default function LandingPage() {
                   <tr className="border-b border-zinc-100 text-left">
                     <th className="px-5 py-4 font-medium text-zinc-500">Función</th>
                     {PLAN_ORDER.map((id) => (
-                      <th key={id} className={`px-4 py-4 text-center font-bold ${id === 'pro' ? 'text-amber-600' : ''}`}>{PLANS[id].name}</th>
+                      <th key={id} className={`px-4 py-4 text-center font-bold ${id === 'pro' ? 'text-amber-700' : ''}`}>{PLANS[id].name}</th>
                     ))}
                   </tr>
                 </thead>
@@ -520,10 +526,11 @@ export default function LandingPage() {
       <section id="faq" className="scroll-mt-20 px-4 py-24">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_2fr]">
           <div>
-            <p className="text-sm font-semibold text-amber-600">Preguntas frecuentes</p>
+            <p className="text-sm font-semibold text-amber-700">Preguntas frecuentes</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight">¿Tienes dudas?</h2>
             <p className="mt-4 text-zinc-500">
-              Si no encuentras la respuesta, escríbenos a{' '}
+              Tienes tutoriales paso a paso en el{' '}
+              <Link href="/ayuda" className="font-medium text-zinc-900 underline">centro de ayuda</Link>. Si no encuentras la respuesta, escríbenos a{' '}
               <a href={`mailto:${LEGAL.email}`} className="font-medium text-zinc-900 underline">{LEGAL.email}</a>.
             </p>
           </div>
@@ -532,7 +539,7 @@ export default function LandingPage() {
               <details key={item.q} className="group rounded-2xl border border-zinc-200 bg-white px-5 py-4 open:shadow-sm">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
                   {item.q}
-                  <ChevronDown className="h-4 w-4 shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-500">{item.a}</p>
               </details>
@@ -547,7 +554,7 @@ export default function LandingPage() {
           <div aria-hidden className="absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-amber-500/20 blur-3xl" />
           <Clock className="relative mx-auto h-8 w-8 text-amber-400" />
           <h2 className="relative mt-5 text-3xl font-black tracking-tight sm:text-4xl">Tu próxima reserva puede entrar esta noche.</h2>
-          <p className="relative mx-auto mt-4 max-w-lg text-zinc-400">
+          <p className="relative mx-auto mt-4 max-w-lg text-zinc-500">
             Crea tu cuenta, añade tus servicios y comparte tu enlace. 30 días gratis, sin tarjeta.
           </p>
           <Link
@@ -572,6 +579,7 @@ export default function LandingPage() {
             <p className="text-sm font-semibold">Producto</p>
             <ul className="mt-3 space-y-2 text-sm text-zinc-500">
               {NAV.map((n) => <li key={n.href}><a href={n.href} className="hover:text-zinc-900">{n.label}</a></li>)}
+              <li><Link href="/ayuda" className="hover:text-zinc-900">Centro de ayuda</Link></li>
               <li><Link href="/auth/login" className="hover:text-zinc-900">Iniciar sesión</Link></li>
             </ul>
           </div>
@@ -582,7 +590,7 @@ export default function LandingPage() {
             </ul>
           </div>
         </div>
-        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-zinc-100 pt-6 text-xs text-zinc-400 sm:flex-row">
+        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-zinc-100 pt-6 text-xs text-zinc-500 sm:flex-row">
           <p>© {LEGAL.brand}. Todos los derechos reservados.</p>
           <a href={`mailto:${LEGAL.email}`} className="hover:text-zinc-700">{LEGAL.email}</a>
         </div>

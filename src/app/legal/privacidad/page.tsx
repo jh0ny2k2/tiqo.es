@@ -10,6 +10,9 @@ const PROVIDERS = [
   { name: 'Stripe', role: 'Pago de suscripciones y de señales de reserva' },
   { name: 'Resend', role: 'Envío de emails (confirmaciones y recordatorios)' },
   { name: 'Twilio', role: 'Envío de recordatorios por SMS y WhatsApp (plan Business)' },
+  ...(process.env.NEXT_PUBLIC_GA_ID
+    ? [{ name: 'Google Analytics', role: 'Estadísticas de visitas a la web, solo si aceptas las cookies de analítica' }]
+    : []),
 ]
 
 export default function PrivacidadPage() {

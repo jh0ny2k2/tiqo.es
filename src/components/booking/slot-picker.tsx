@@ -88,7 +88,7 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
             const prev = addDays(weekStart, -7)
             if (prev >= startOfDay(new Date(), { in: inAppTz })) setWeekStart(prev)
           }}
-          className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors disabled:opacity-30"
+          className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors disabled:opacity-30"
           disabled={weekStart <= startOfDay(new Date(), { in: inAppTz })}
         >
           <ChevronLeft className="h-5 w-5" />
@@ -98,7 +98,7 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
         </span>
         <button
           onClick={() => setWeekStart(addDays(weekStart, 7))}
-          className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+          className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -140,7 +140,7 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
       {/* Slots */}
       {!selectedDate && (
         <div className="rounded-2xl bg-zinc-50 py-12 text-center">
-          <p className="text-sm text-zinc-400">Selecciona un día para ver los horarios disponibles</p>
+          <p className="text-sm text-zinc-500">Selecciona un día para ver los horarios disponibles</p>
         </div>
       )}
 
@@ -159,7 +159,7 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
       {selectedDate && !loading && !error && slots.length === 0 && (
         <div className="rounded-2xl bg-zinc-50 py-12 text-center">
           <p className="font-medium text-zinc-600">Sin disponibilidad</p>
-          <p className="mt-1 text-sm text-zinc-400">Prueba con otro día</p>
+          <p className="mt-1 text-sm text-zinc-500">Prueba con otro día</p>
         </div>
       )}
 

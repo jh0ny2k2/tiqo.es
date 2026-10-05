@@ -50,7 +50,7 @@ export function NewLocationForm() {
       </div>
       <Input label="Dirección" value={address} onChange={(e) => setAddress(e.target.value)} />
       {error && <p className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-zinc-500">
         Se crea con un horario por defecto (L-V 9:00-19:00, S 9:00-14:00). Después añade servicios y profesionales.
       </p>
       <Button type="submit" fullWidth loading={loading}>Crear local</Button>

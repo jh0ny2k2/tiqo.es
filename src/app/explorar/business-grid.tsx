@@ -55,7 +55,7 @@ export function BusinessGrid({ businesses }: { businesses: Business[] }) {
     <div className="space-y-5">
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 pointer-events-none" />
         <input
           type="text"
           value={query}
@@ -84,7 +84,7 @@ export function BusinessGrid({ businesses }: { businesses: Business[] }) {
       </div>
 
       {/* Count */}
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-zinc-500">
         {filtered.length} negocio{filtered.length !== 1 ? 's' : ''}
       </p>
 
@@ -163,7 +163,7 @@ function BusinessCard({ biz }: { biz: Business }) {
             <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
             <span className="text-xs font-bold text-zinc-900">{biz.avg_rating.toFixed(1)}</span>
             {biz.review_count > 0 && (
-              <span className="text-[10px] text-zinc-400">({biz.review_count})</span>
+              <span className="text-[10px] text-zinc-500">({biz.review_count})</span>
             )}
           </div>
         )}
@@ -193,7 +193,7 @@ function BusinessCard({ biz }: { biz: Business }) {
         <div>
           <h3 className="font-bold text-zinc-900 text-[15px] leading-tight">{biz.name}</h3>
           {biz.city && (
-            <div className="mt-1 flex items-center gap-1 text-xs text-zinc-400">
+            <div className="mt-1 flex items-center gap-1 text-xs text-zinc-500">
               <MapPin className="h-3 w-3 shrink-0" />
               {biz.city}
             </div>
@@ -209,7 +209,7 @@ function BusinessCard({ biz }: { biz: Business }) {
         {/* Footer */}
         <div className="mt-4 flex items-center justify-between gap-2">
           {biz.service_count > 0 ? (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-zinc-500">
               {biz.service_count} servicio{biz.service_count !== 1 ? 's' : ''}
             </span>
           ) : (

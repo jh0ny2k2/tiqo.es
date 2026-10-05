@@ -46,11 +46,11 @@ export default async function ServicesPage() {
       {services.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-zinc-200 bg-white py-20 text-center shadow-sm">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100">
-            <Scissors className="h-6 w-6 text-zinc-400" />
+            <Scissors className="h-6 w-6 text-zinc-500" />
           </div>
           <div>
             <p className="font-semibold text-zinc-700">Sin servicios aún</p>
-            <p className="mt-0.5 text-sm text-zinc-400">Añade los servicios que ofreces a tus clientes</p>
+            <p className="mt-0.5 text-sm text-zinc-500">Añade los servicios que ofreces a tus clientes</p>
           </div>
           <ServiceManager
             businessId={membership.business_id}
@@ -90,7 +90,7 @@ export default async function ServicesPage() {
                 )}
 
                 <div className="mt-4 flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-sm text-zinc-400">
+                  <div className="flex items-center gap-1 text-sm text-zinc-500">
                     <Clock className="h-3.5 w-3.5" />
                     {formatDuration(service.duration_minutes)}
                   </div>

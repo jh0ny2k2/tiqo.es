@@ -38,9 +38,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const data = await getPublicBusiness(slug)
   if (!data) return { title: 'Negocio no encontrado' }
+  const description = data.description
+    || `Reserva tu cita online en ${data.name}${data.city ? `, ${data.city}` : ''}. Elige servicio, profesional y hora en menos de un minuto.`
+  const image = data.cover_url || data.logo_url
   return {
-    title: data.name,
-    description: data.description ?? undefined,
+    title: `${data.name}${data.city ? ` · ${data.city}` : ''} — Reserva tu cita`,
+    description,
+    alternates: { canonical: `/negocio/${slug}` },
+    openGraph: {
+      title: `${data.name} — Reserva tu cita online`,
+      description,
+      url: `/negocio/${slug}`,
+      ...(image ? { images: [{ url: image }] } : {}),
+    },
   }
 }
 
@@ -135,7 +145,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                 <img src={business.logo_url} alt={business.name} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-zinc-100">
-                  <Scissors className="h-8 w-8 text-zinc-400" />
+                  <Scissors className="h-8 w-8 text-zinc-500" />
                 </div>
               )}
             </div>
@@ -150,7 +160,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                   <div className="flex items-center gap-1">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                     <span className="text-sm font-semibold text-zinc-700">{avgRating}</span>
-                    <span className="text-sm text-zinc-400">({reviews?.length} reseñas)</span>
+                    <span className="text-sm text-zinc-500">({reviews?.length} reseñas)</span>
                   </div>
                 )}
                 {business.city && (
@@ -196,7 +206,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                       {service.description && (
                         <p className="mt-0.5 text-sm text-zinc-500 truncate">{service.description}</p>
                       )}
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-xs text-zinc-500">
                         <Clock className="inline h-3 w-3 mr-1" />
                         {formatDuration(service.duration_minutes)}
                       </p>
@@ -292,19 +302,19 @@ export default async function BusinessPublicPage({ params }: Props) {
             <div className="space-y-3 text-sm">
               {business.address && (
                 <div className="flex items-start gap-2.5 text-zinc-600">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
                   <span>{business.address}{business.city && `, ${business.city}`}</span>
                 </div>
               )}
               {business.phone && (
                 <a href={`tel:${business.phone}`} className="flex items-center gap-2.5 text-zinc-600 hover:text-zinc-900">
-                  <Phone className="h-4 w-4 shrink-0 text-zinc-400" />
+                  <Phone className="h-4 w-4 shrink-0 text-zinc-500" />
                   {business.phone}
                 </a>
               )}
               {business.email && (
                 <a href={`mailto:${business.email}`} className="flex items-center gap-2.5 text-zinc-600 hover:text-zinc-900">
-                  <Mail className="h-4 w-4 shrink-0 text-zinc-400" />
+                  <Mail className="h-4 w-4 shrink-0 text-zinc-500" />
                   {business.email}
                 </a>
               )}
@@ -320,7 +330,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                   <div key={hour.day_of_week} className="flex items-center justify-between">
                     <span className="text-zinc-600">{getDayName(hour.day_of_week)}</span>
                     {hour.is_closed ? (
-                      <span className="text-zinc-400">Cerrado</span>
+                      <span className="text-zinc-500">Cerrado</span>
                     ) : (
                       <span className="font-medium text-zinc-900">
                         {hour.open_time.slice(0, 5)} – {hour.close_time.slice(0, 5)}

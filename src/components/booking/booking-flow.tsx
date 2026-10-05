@@ -189,7 +189,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
             </div>
             <span
               className={`hidden text-sm sm:block ${
-                i === currentStepIndex ? 'font-medium text-zinc-900' : 'text-zinc-400'
+                i === currentStepIndex ? 'font-medium text-zinc-900' : 'text-zinc-500'
               }`}
             >
               {stepLabels[s]}
@@ -229,7 +229,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
                   {service.description && (
                     <p className="mt-0.5 text-sm text-zinc-500 truncate">{service.description}</p>
                   )}
-                  <div className="mt-1.5 flex items-center gap-1 text-xs text-zinc-400">
+                  <div className="mt-1.5 flex items-center gap-1 text-xs text-zinc-500">
                     <Clock className="h-3 w-3" />
                     {formatDuration(service.duration_minutes)}
                   </div>
@@ -248,7 +248,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
       {step === 'employee' && booking.service && (
         <div>
           <div className="mb-5 rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm">
-            <p className="text-xs text-zinc-400">Servicio seleccionado</p>
+            <p className="text-xs text-zinc-500">Servicio seleccionado</p>
             <p className="font-semibold text-zinc-900">{booking.service.name}</p>
             <p className="text-sm text-zinc-500">
               {formatDuration(booking.service.duration_minutes)} · {formatPrice(booking.service.price)}
@@ -368,7 +368,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
             </div>
           )}
 
-          <p className="mb-4 text-xs text-zinc-400 text-center">
+          <p className="mb-4 text-xs text-zinc-500 text-center">
             {deposit > 0
               ? 'Tienes 30 minutos para pagar la señal; si no, el hueco se libera.'
               : 'El pago se realiza en el local.'}{' '}

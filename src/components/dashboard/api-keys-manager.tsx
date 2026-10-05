@@ -86,7 +86,7 @@ export function ApiKeysManager({ keys }: { keys: KeyRow[] }) {
 
       <div className="mt-5 divide-y divide-zinc-50">
         {active.length === 0 && (
-          <p className="py-6 text-center text-sm text-zinc-400">Aún no has creado ninguna clave</p>
+          <p className="py-6 text-center text-sm text-zinc-500">Aún no has creado ninguna clave</p>
         )}
         {active.map((k) => (
           <div key={k.id} className="flex items-center gap-3 py-3">
@@ -95,7 +95,7 @@ export function ApiKeysManager({ keys }: { keys: KeyRow[] }) {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-zinc-900">{k.name}</p>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-500">
                 <code>{k.key_prefix}…</code> · creada {formatDate(k.created_at, 'd MMM yyyy')}
                 {k.last_used_at ? ` · último uso ${formatDate(k.last_used_at, 'd MMM, HH:mm')}` : ' · sin usar'}
               </p>
@@ -121,7 +121,7 @@ export function ApiKeysManager({ keys }: { keys: KeyRow[] }) {
               <button
                 type="button"
                 onClick={() => setConfirmId(k.id)}
-                className="shrink-0 rounded-lg p-2 text-zinc-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                className="shrink-0 rounded-lg p-2 text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors"
                 aria-label={`Revocar ${k.name}`}
               >
                 <Trash2 className="h-4 w-4" />

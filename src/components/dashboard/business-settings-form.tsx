@@ -39,18 +39,46 @@ function coverGradient(cat: string) {
   return COVER_GRADIENTS[cat] ?? 'linear-gradient(135deg, #18181b, #3f3f46)'
 }
 
+const MAX_SIDE = { logo: 512, cover: 1920 } as const
+
+/** Resizes and re-encodes to WebP in the browser (JPEG where WebP encoding isn't supported). */
+async function optimizeImage(file: File, type: 'logo' | 'cover'): Promise<{ blob: Blob; ext: string }> {
+  if (file.type === 'image/svg+xml' || file.type === 'image/gif') return { blob: file, ext: file.name.split('.').pop() ?? 'png' }
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_SIDE[type] / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+
+    const encode = (mime: string, quality: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality))
+
+    const webp = await encode('image/webp', 0.85)
+    if (webp && webp.type === 'image/webp') return { blob: webp, ext: 'webp' }
+    // Some browsers (older Safari) silently return PNG for WebP: use JPEG instead.
+    const jpeg = await encode('image/jpeg', 0.85)
+    if (jpeg) return { blob: jpeg, ext: 'jpg' }
+  } catch (err) {
+    console.error('Image optimisation failed, uploading original', err)
+  }
+  return { blob: file, ext: file.name.split('.').pop() ?? 'jpg' }
+}
+
 async function uploadImage(
   supabase: ReturnType<typeof createClient>,
   file: File,
   businessId: string,
   type: 'logo' | 'cover',
 ): Promise<string | null> {
-  const ext  = file.name.split('.').pop() ?? 'jpg'
+  const { blob, ext } = await optimizeImage(file, type)
   const path = `businesses/${businessId}/${type}.${ext}`
 
   const { error } = await supabase.storage
     .from('business-assets')
-    .upload(path, file, { upsert: true, contentType: file.type })
+    .upload(path, blob, { upsert: true, contentType: blob.type || file.type, cacheControl: '31536000' })
 
   if (error) { console.error(error); return null }
 
@@ -208,8 +236,8 @@ export function BusinessSettingsForm({ business, canBrand }: { business: Busines
               </div>
             </div>
 
-            <p className="mt-9 text-[11px] text-zinc-400">
-              Haz clic en la portada o en el logo para cambiarlo · JPG, PNG o WebP · máx 5 MB
+            <p className="mt-9 text-[11px] text-zinc-500">
+              Haz clic en la portada o en el logo para cambiarlo · JPG, PNG o WebP · se optimizan automáticamente
             </p>
           </div>
 
@@ -308,7 +336,7 @@ export function BusinessSettingsForm({ business, canBrand }: { business: Busines
                   Otro
                 </label>
               </div>
-              <p className="mt-1.5 text-xs text-zinc-400">
+              <p className="mt-1.5 text-xs text-zinc-500">
                 Se usa en los botones y la portada de tu página pública.
               </p>
             </div>

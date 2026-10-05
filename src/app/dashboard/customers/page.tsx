@@ -77,10 +77,10 @@ export default async function CustomersPage() {
                     <p className="font-medium text-zinc-900 truncate">{customer.name}</p>
                     <div className="flex flex-wrap items-center gap-2 mt-0.5">
                       {customer.email && (
-                        <span className="text-xs text-zinc-400 truncate">{customer.email}</span>
+                        <span className="text-xs text-zinc-500 truncate">{customer.email}</span>
                       )}
                       {customer.phone && (
-                        <span className="text-xs text-zinc-400">{customer.phone}</span>
+                        <span className="text-xs text-zinc-500">{customer.phone}</span>
                       )}
                     </div>
                   </div>
@@ -91,12 +91,12 @@ export default async function CustomersPage() {
                         <span className="text-sm font-semibold text-zinc-900">
                           {stats.count} {stats.count === 1 ? 'visita' : 'visitas'}
                         </span>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-xs text-zinc-500">
                           Última: {formatDate(stats.lastVisit, 'd MMM')}
                         </span>
                       </>
                     ) : (
-                      <span className="text-xs text-zinc-400">Sin citas</span>
+                      <span className="text-xs text-zinc-500">Sin citas</span>
                     )}
                   </div>
                 </div>

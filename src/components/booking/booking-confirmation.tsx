@@ -29,7 +29,7 @@ export function BookingConfirmation({ businessName, businessSlug, service, emplo
 
       {/* Booking summary */}
       <div className="mb-6 rounded-2xl border border-zinc-100 bg-white p-5 text-left shadow-sm">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">
+        <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-500">
           Resumen de tu cita
         </p>
         <div className="space-y-4">
@@ -38,7 +38,7 @@ export function BookingConfirmation({ businessName, businessSlug, service, emplo
               <Calendar className="h-4 w-4 text-zinc-600" />
             </div>
             <div>
-              <p className="text-xs text-zinc-400">Fecha</p>
+              <p className="text-xs text-zinc-500">Fecha</p>
               <p className="font-medium capitalize text-zinc-900">
                 {formatDate(startTime, 'EEEE d MMMM yyyy')}
               </p>
@@ -50,7 +50,7 @@ export function BookingConfirmation({ businessName, businessSlug, service, emplo
               <Clock className="h-4 w-4 text-zinc-600" />
             </div>
             <div>
-              <p className="text-xs text-zinc-400">Hora</p>
+              <p className="text-xs text-zinc-500">Hora</p>
               <p className="font-medium text-zinc-900">
                 {formatTime(startTime)} · {formatDuration(service.duration_minutes)}
               </p>
@@ -60,14 +60,14 @@ export function BookingConfirmation({ businessName, businessSlug, service, emplo
           <div className="flex items-center gap-3">
             <Avatar src={employee.avatar_url} name={employee.name} size="sm" />
             <div>
-              <p className="text-xs text-zinc-400">Profesional</p>
+              <p className="text-xs text-zinc-500">Profesional</p>
               <p className="font-medium text-zinc-900">{employee.name}</p>
             </div>
           </div>
 
           <div className="flex items-center justify-between border-t border-zinc-50 pt-3">
             <div>
-              <p className="text-xs text-zinc-400">Servicio</p>
+              <p className="text-xs text-zinc-500">Servicio</p>
               <p className="font-medium text-zinc-900">{service.name}</p>
             </div>
             <span className="text-lg font-bold text-zinc-900">{formatPrice(service.price)}</span>

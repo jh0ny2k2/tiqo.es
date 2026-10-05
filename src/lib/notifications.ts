@@ -15,10 +15,10 @@ export function isPhoneConfigured(): boolean {
   )
 }
 
-export async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
+export async function sendEmail(to: string, subject: string, html: string, replyTo?: string): Promise<boolean> {
   if (!isEmailConfigured()) return false
   resend ??= new Resend(process.env.RESEND_API_KEY)
-  const { error } = await resend.emails.send({ from: process.env.RESEND_FROM!, to, subject, html })
+  const { error } = await resend.emails.send({ from: process.env.RESEND_FROM!, to, subject, html, ...(replyTo ? { replyTo } : {}) })
   if (error) console.error('Resend error', error)
   return !error
 }
@@ -124,7 +124,7 @@ export function simpleEmailHtml(d: { label: string; title: string; body: string;
         <p style="margin:6px 0 0;font-size:22px;font-weight:700">${e(d.title)}</p>
       </td></tr>
       <tr><td style="padding:28px">
-        <p style="margin:0;font-size:15px;line-height:1.5;color:#3f3f46">${e(d.body)}</p>
+        <p style="margin:0;font-size:15px;line-height:1.5;color:#3f3f46;white-space:pre-line">${e(d.body)}</p>
         <a href="${e(d.ctaUrl)}" style="display:inline-block;margin-top:24px;background:#18181b;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600">${e(d.ctaLabel)}</a>
         <p style="margin:24px 0 0;font-size:12px;color:#a1a1aa">${e(d.footer)}</p>
       </td></tr>

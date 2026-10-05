@@ -134,7 +134,7 @@ export default async function DashboardHome() {
               <div>
                 <p className="text-2xl font-bold tracking-tight text-zinc-900">{stat.value}</p>
                 <p className="mt-0.5 text-xs font-medium text-zinc-500">{stat.label}</p>
-                <p className="text-[11px] text-zinc-400 mt-1">{stat.sub}</p>
+                <p className="text-[11px] text-zinc-500 mt-1">{stat.sub}</p>
               </div>
               <div className={`rounded-xl p-2 bg-white/60 ${stat.iconColor}`}>
                 <stat.icon className="h-4 w-4" />
@@ -151,7 +151,7 @@ export default async function DashboardHome() {
         <div className="lg:col-span-2 rounded-2xl border border-zinc-100 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-50">
             <h2 className="font-semibold text-zinc-900">Agenda de hoy</h2>
-            <Link href="/dashboard/appointments" className="flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-zinc-900 transition-colors">
+            <Link href="/dashboard/appointments" className="flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors">
               Ver todas <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -159,10 +159,10 @@ export default async function DashboardHome() {
           {todayFull.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 py-16">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100">
-                <CalendarCheck className="h-5 w-5 text-zinc-400" />
+                <CalendarCheck className="h-5 w-5 text-zinc-500" />
               </div>
               <p className="text-sm font-medium text-zinc-500">Sin citas para hoy</p>
-              <p className="text-xs text-zinc-400">Disfruta el día libre</p>
+              <p className="text-xs text-zinc-500">Disfruta el día libre</p>
             </div>
           ) : (
             <div className="divide-y divide-zinc-50">
@@ -180,7 +180,7 @@ export default async function DashboardHome() {
                     {/* Time */}
                     <div className="w-12 shrink-0 text-center">
                       <p className="text-sm font-bold tabular-nums text-zinc-900">{formatTime(apt.start_time)}</p>
-                      <p className="text-[10px] text-zinc-400 tabular-nums">{formatTime(apt.end_time)}</p>
+                      <p className="text-[10px] text-zinc-500 tabular-nums">{formatTime(apt.end_time)}</p>
                     </div>
 
                     {/* Divider dot */}
@@ -192,7 +192,7 @@ export default async function DashboardHome() {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-zinc-900">{cust?.name ?? 'Cliente'}</p>
-                      <p className="truncate text-xs text-zinc-400">
+                      <p className="truncate text-xs text-zinc-500">
                         {svc?.name}
                         {svc?.duration_minutes && ` · ${formatDuration(svc.duration_minutes)}`}
                         {emp?.name && ` · ${emp.name}`}
@@ -238,7 +238,7 @@ export default async function DashboardHome() {
                     <div>
                       <p className="font-semibold text-zinc-900">{cust?.name ?? 'Cliente'}</p>
                       <p className="text-sm text-zinc-500">{svc?.name}</p>
-                      <p className="text-xs text-zinc-400">con {emp?.name}</p>
+                      <p className="text-xs text-zinc-500">con {emp?.name}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between rounded-xl bg-zinc-50 px-3 py-2.5">

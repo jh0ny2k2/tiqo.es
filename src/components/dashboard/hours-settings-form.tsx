@@ -107,7 +107,7 @@ export function HoursSettingsForm({ businessId, hours }: Props) {
               </button>
 
               {entry.is_closed ? (
-                <span className="text-sm text-zinc-400">Cerrado</span>
+                <span className="text-sm text-zinc-500">Cerrado</span>
               ) : (
                 <div className="flex items-center gap-2">
                   <input
@@ -116,7 +116,7 @@ export function HoursSettingsForm({ businessId, hours }: Props) {
                     onChange={(e) => update(entry.day_of_week, { open_time: e.target.value })}
                     className="rounded-lg border border-zinc-200 px-2 py-1 text-sm focus:border-zinc-900 focus:outline-none"
                   />
-                  <span className="text-zinc-400">–</span>
+                  <span className="text-zinc-500">–</span>
                   <input
                     type="time"
                     value={entry.close_time}

@@ -109,11 +109,11 @@ export default async function AppointmentsPage() {
       {appointments.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-200 bg-white py-20 text-center shadow-sm">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100">
-            <CalendarCheck className="h-6 w-6 text-zinc-400" />
+            <CalendarCheck className="h-6 w-6 text-zinc-500" />
           </div>
           <div>
             <p className="font-semibold text-zinc-700">Sin citas próximas</p>
-            <p className="mt-0.5 text-sm text-zinc-400">Las citas de los próximos 30 días aparecerán aquí</p>
+            <p className="mt-0.5 text-sm text-zinc-500">Las citas de los próximos 30 días aparecerán aquí</p>
           </div>
           <Link
             href="/dashboard/calendar"
@@ -131,7 +131,7 @@ export default async function AppointmentsPage() {
               <div className="mb-2 flex items-center gap-3">
                 <h2 className="text-sm font-semibold text-zinc-900 capitalize">{group.label}</h2>
                 <div className="flex-1 h-px bg-zinc-100" />
-                <span className="text-xs text-zinc-400">{group.apts.length} cita{group.apts.length !== 1 ? 's' : ''}</span>
+                <span className="text-xs text-zinc-500">{group.apts.length} cita{group.apts.length !== 1 ? 's' : ''}</span>
               </div>
 
               <div className="rounded-2xl border border-zinc-100 bg-white shadow-sm">
@@ -147,20 +147,20 @@ export default async function AppointmentsPage() {
                         {/* Time block */}
                         <div className="w-14 shrink-0 text-right">
                           <p className="text-sm font-bold tabular-nums text-zinc-900">{formatTime(apt.start_time)}</p>
-                          <p className="text-[10px] tabular-nums text-zinc-400">{formatTime(apt.end_time)}</p>
+                          <p className="text-[10px] tabular-nums text-zinc-500">{formatTime(apt.end_time)}</p>
                         </div>
 
                         <Avatar src={emp?.avatar_url ?? null} name={emp?.name ?? 'E'} size="sm" />
 
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold text-zinc-900">{cust?.name ?? 'Cliente'}</p>
-                          <p className="truncate text-xs text-zinc-400">
+                          <p className="truncate text-xs text-zinc-500">
                             {svc?.name}
                             {svc?.duration_minutes && ` · ${formatDuration(svc.duration_minutes)}`}
                             {emp?.name && <> · {emp.name}</>}
                           </p>
                           {cust?.phone && (
-                            <p className="text-[10px] text-zinc-400 mt-0.5">{cust.phone}</p>
+                            <p className="text-[10px] text-zinc-500 mt-0.5">{cust.phone}</p>
                           )}
                         </div>
 

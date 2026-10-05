@@ -42,7 +42,7 @@ export default async function ExplorarPage() {
       {/* Hero */}
       <div className="bg-white">
         <div className="mx-auto max-w-5xl px-4 pt-10 pb-8 sm:pt-14 sm:pb-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-2">
             Hola, {firstName}
           </p>
           <h1 className="text-3xl font-black text-zinc-900 sm:text-4xl leading-tight tracking-tight">

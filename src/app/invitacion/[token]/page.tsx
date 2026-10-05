@@ -61,7 +61,7 @@ export default async function InvitationPage({ params }: Props) {
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100">
         <Users className="h-5 w-5 text-zinc-600" />
       </div>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-zinc-400">Invitación al equipo</p>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-zinc-500">Invitación al equipo</p>
       <h1 className="mt-1 text-xl font-bold text-zinc-900">{invitation.businessName}</h1>
       <p className="mt-2 text-sm text-zinc-500">
         {invitation.employeeName ? `${invitation.employeeName}, te` : 'Te'} han invitado a ver tu agenda y gestionar tus citas.
@@ -81,7 +81,7 @@ export default async function InvitationPage({ params }: Props) {
           >
             Ya tengo cuenta
           </Link>
-          <p className="pt-1 text-xs text-zinc-400">Usa el email {invitation.email}</p>
+          <p className="pt-1 text-xs text-zinc-500">Usa el email {invitation.email}</p>
         </div>
       )}
 

@@ -26,7 +26,7 @@ export function PlanGate({ locked, isOwner, children }: Props) {
             ? 'Elige un plan para seguir gestionando tu agenda. Tus datos, clientes y citas siguen guardados.'
             : 'El propietario del negocio tiene que activar un plan para seguir usando Tiqo.'}
         </p>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-xs text-zinc-500">
           Mientras tanto, tu página pública no acepta reservas nuevas.
         </p>
         {isOwner && (

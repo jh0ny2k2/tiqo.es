@@ -7,6 +7,7 @@ import { Plus, Pencil, UserRound, Lock } from 'lucide-react'
 import { EmployeeManager } from '@/components/dashboard/employee-manager'
 import { UpgradeCard } from '@/components/dashboard/upgrade-card'
 import { EmployeeAccess } from '@/components/dashboard/employee-access'
+import { EmployeeActiveToggle } from '@/components/dashboard/employee-active-toggle'
 import type { Employee } from '@/types/database'
 
 interface EmpWithServices extends Employee {
@@ -97,11 +98,11 @@ export default async function EmployeesPage() {
       {employees.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-zinc-200 bg-white py-20 text-center shadow-sm">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100">
-            <UserRound className="h-6 w-6 text-zinc-400" />
+            <UserRound className="h-6 w-6 text-zinc-500" />
           </div>
           <div>
             <p className="font-semibold text-zinc-700">Sin empleados aún</p>
-            <p className="mt-0.5 text-sm text-zinc-400">Añade los profesionales de tu negocio</p>
+            <p className="mt-0.5 text-sm text-zinc-500">Añade los profesionales de tu negocio</p>
           </div>
           <EmployeeManager
             businessId={membership.business_id}
@@ -145,7 +146,7 @@ export default async function EmployeesPage() {
 
                 {emp.employee_services.length > 0 && (
                   <div className="mt-4">
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                       Servicios
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -172,19 +173,22 @@ export default async function EmployeesPage() {
               </div>
 
               {/* Card footer */}
-              <div className="border-t border-zinc-50 px-4 py-3">
-                <EmployeeManager
-                  businessId={membership.business_id}
-                  mode="edit"
-                  employee={emp}
-                  availableServices={services}
-                  trigger={
-                    <button className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-200 transition-colors">
-                      <Pencil className="h-3.5 w-3.5" />
-                      Editar empleado
-                    </button>
-                  }
-                />
+              <div className="flex items-start gap-2 border-t border-zinc-50 px-4 py-3">
+                <div className="flex-1">
+                  <EmployeeManager
+                    businessId={membership.business_id}
+                    mode="edit"
+                    employee={emp}
+                    availableServices={services}
+                    trigger={
+                      <button className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-200 transition-colors">
+                        <Pencil className="h-3.5 w-3.5" />
+                        Editar
+                      </button>
+                    }
+                  />
+                </div>
+                <EmployeeActiveToggle employeeId={emp.id} isActive={emp.is_active} />
               </div>
             </div>
           ))}

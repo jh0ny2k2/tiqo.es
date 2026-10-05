@@ -1,6 +1,14 @@
 import type { Metadata } from 'next'
 import { LegalPage, Section } from '@/components/legal/legal-page'
 import { LEGAL } from '@/lib/legal'
+import { CookieSettingsButton } from '@/components/analytics-consent'
+
+const GA_ENABLED = Boolean(process.env.NEXT_PUBLIC_GA_ID)
+
+const ANALYTICS_COOKIES = [
+  { name: '_ga', owner: 'Google (Analytics)', purpose: 'Distinguir visitantes de forma anónima para contar visitas.', duration: '2 años' },
+  { name: '_ga_<ID>', owner: 'Google (Analytics)', purpose: 'Mantener el estado de la visita para las estadísticas.', duration: '2 años' },
+]
 
 export const metadata: Metadata = { title: 'Política de cookies' }
 
@@ -27,9 +35,11 @@ export default function CookiesPage() {
     >
       <Section title="1. Qué cookies usamos">
         <p>
-          {LEGAL.brand} solo utiliza <strong className="text-zinc-900">cookies técnicas</strong>, imprescindibles para que el
-          servicio funcione (iniciar sesión, mantenerla y recordar preferencias básicas). No usamos cookies de analítica,
-          publicidad ni seguimiento.
+          {LEGAL.brand} utiliza <strong className="text-zinc-900">cookies técnicas</strong>, imprescindibles para que el
+          servicio funcione (iniciar sesión, mantenerla y recordar preferencias básicas).{' '}
+          {GA_ENABLED
+            ? 'Solo si lo aceptas, usamos además cookies de analítica para medir las visitas. No usamos cookies de publicidad.'
+            : 'No usamos cookies de analítica, publicidad ni seguimiento.'}
         </p>
         <div className="overflow-x-auto rounded-xl border border-zinc-100">
           <table className="w-full min-w-[560px] text-left text-sm">
@@ -55,10 +65,38 @@ export default function CookiesPage() {
         </div>
       </Section>
 
+      {GA_ENABLED && (
+        <Section title="Cookies de analítica (solo con tu permiso)">
+          <p>
+            Si pulsas “Aceptar” en el aviso de cookies, cargamos Google Analytics para saber cuánta gente visita la web y qué
+            páginas usa, de forma agregada. Lo presta Google Ireland Limited y puede implicar transferencias de datos a EE. UU.
+            amparadas en el Marco de Privacidad de Datos UE-EE. UU. Si pulsas “Rechazar”, no se carga.
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-zinc-100">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <tbody className="divide-y divide-zinc-100">
+                {ANALYTICS_COOKIES.map((c) => (
+                  <tr key={c.name}>
+                    <td className="px-4 py-3 font-mono text-xs text-zinc-900">{c.name}</td>
+                    <td className="px-4 py-3">{c.owner}</td>
+                    <td className="px-4 py-3">{c.purpose}</td>
+                    <td className="px-4 py-3">{c.duration}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <CookieSettingsButton />
+        </Section>
+      )}
+
       <Section title="2. Base legal">
         <p>
-          Estas cookies están exceptuadas del deber de consentimiento según el artículo 22.2 de la LSSI-CE, porque son
-          estrictamente necesarias para prestar el servicio que solicitas. Por eso no mostramos un aviso para aceptarlas.
+          Las cookies técnicas están exceptuadas del deber de consentimiento según el artículo 22.2 de la LSSI-CE, porque son
+          estrictamente necesarias para prestar el servicio que solicitas.
+          {GA_ENABLED
+            ? ' Las de analítica solo se instalan si das tu consentimiento, que puedes retirar en cualquier momento.'
+            : ' Por eso no mostramos un aviso para aceptarlas.'}
         </p>
       </Section>
 

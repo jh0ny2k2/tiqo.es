@@ -125,10 +125,10 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
         ) : (
           <div className="rounded-2xl border-2 border-dashed border-zinc-200 bg-white p-10 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-100">
-              <CalendarDays className="h-6 w-6 text-zinc-400" />
+              <CalendarDays className="h-6 w-6 text-zinc-500" />
             </div>
             <p className="font-semibold text-zinc-700">Sin citas próximas</p>
-            <p className="mt-1 text-sm text-zinc-400">Reserva tu próxima cita ahora</p>
+            <p className="mt-1 text-sm text-zinc-500">Reserva tu próxima cita ahora</p>
             <Link
               href="/explorar"
               className="mt-4 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 transition-colors"
@@ -185,10 +185,10 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
             </div>
             <div>
               <p className="font-semibold text-zinc-900">Explorar negocios</p>
-              <p className="text-sm text-zinc-400">Descubre y reserva cerca de ti</p>
+              <p className="text-sm text-zinc-500">Descubre y reserva cerca de ti</p>
             </div>
           </div>
-          <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
+          <ArrowRight className="h-4 w-4 text-zinc-500 group-hover:text-zinc-700 transition-colors" />
         </Link>
       </div>
     </div>
@@ -207,13 +207,13 @@ function AppointmentRow({ apt, muted = false }: { apt: Apt; muted?: boolean }) {
     <div className={`flex items-center gap-4 rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm ${muted ? 'opacity-60' : ''}`}>
       {/* Date block */}
       <div className="w-12 shrink-0 text-center">
-        <p className="text-[10px] font-semibold uppercase text-zinc-400 leading-none">
+        <p className="text-[10px] font-semibold uppercase text-zinc-500 leading-none">
           {formatDate(apt.start_time, 'MMM')}
         </p>
         <p className="text-2xl font-bold text-zinc-900 leading-tight tabular-nums">
           {formatDate(apt.start_time, 'd')}
         </p>
-        <p className="text-[10px] text-zinc-400 tabular-nums leading-none">
+        <p className="text-[10px] text-zinc-500 tabular-nums leading-none">
           {formatTime(apt.start_time)}
         </p>
       </div>
@@ -224,12 +224,12 @@ function AppointmentRow({ apt, muted = false }: { apt: Apt; muted?: boolean }) {
 
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-zinc-900 truncate">{svcName}</p>
-        <p className="text-xs text-zinc-400 truncate">
+        <p className="text-xs text-zinc-500 truncate">
           {empName && `con ${empName}`}
           {bizName && ` · ${bizName}`}
         </p>
         {svcDur && (
-          <p className="text-[10px] text-zinc-400 flex items-center gap-1 mt-0.5">
+          <p className="text-[10px] text-zinc-500 flex items-center gap-1 mt-0.5">
             <Clock className="h-3 w-3" />{formatDuration(svcDur)}
           </p>
         )}

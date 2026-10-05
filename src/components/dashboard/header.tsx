@@ -52,7 +52,7 @@ export function DashboardHeader({ user, business }: Props) {
       {/* Section + business — mobile only */}
       <div className="min-w-0 lg:hidden">
         <p className="truncate text-[15px] font-semibold leading-tight text-zinc-900">{pageTitle}</p>
-        {business && <p className="truncate text-[11px] leading-tight text-zinc-400">{business.name}</p>}
+        {business && <p className="truncate text-[11px] leading-tight text-zinc-500">{business.name}</p>}
       </div>
 
       <div className="flex-1" />
@@ -73,7 +73,7 @@ export function DashboardHeader({ user, business }: Props) {
         )}
 
         {/* Notifications placeholder */}
-        <button className="relative flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors">
+        <button className="relative flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 transition-colors">
           <Bell className="h-4 w-4" />
         </button>
 
@@ -87,7 +87,7 @@ export function DashboardHeader({ user, business }: Props) {
               {initials}
             </div>
             <span className="hidden text-sm font-medium text-zinc-700 sm:block">{name.split(' ')[0]}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+            <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
           </button>
 
           {open && (
@@ -96,7 +96,7 @@ export function DashboardHeader({ user, business }: Props) {
               <div className="absolute right-0 top-full z-20 mt-1.5 w-52 rounded-xl border border-zinc-100 bg-white shadow-lg overflow-hidden">
                 <div className="border-b border-zinc-50 bg-zinc-50/60 px-3 py-2.5">
                   <p className="text-sm font-semibold text-zinc-900 truncate">{name}</p>
-                  <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+                  <p className="text-xs text-zinc-500 truncate">{user.email}</p>
                 </div>
                 <div className="p-1">
                   <button

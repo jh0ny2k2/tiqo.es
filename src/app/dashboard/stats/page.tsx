@@ -87,7 +87,7 @@ export default async function StatsPage() {
         <div aria-hidden className="pointer-events-none grid select-none gap-4 opacity-40 blur-[2px] sm:grid-cols-2 lg:grid-cols-4">
           {['Ingresos', 'Citas', 'No presentados', 'Ticket medio'].map((l) => (
             <div key={l} className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
-              <p className="text-xs text-zinc-400">{l}</p>
+              <p className="text-xs text-zinc-500">{l}</p>
               <p className="mt-2 text-2xl font-bold text-zinc-900">— —</p>
             </div>
           ))}
@@ -184,7 +184,7 @@ export default async function StatsPage() {
               <p className="mt-2 text-2xl font-bold tabular-nums text-zinc-900">{k.value}</p>
               <p className={cn(
                 'mt-1 flex items-center gap-1 text-xs font-medium',
-                positive ? 'text-emerald-600' : negative ? 'text-red-500' : 'text-zinc-400'
+                positive ? 'text-emerald-600' : negative ? 'text-red-500' : 'text-zinc-500'
               )}>
                 {k.change === null ? 'Sin datos previos' : (
                   <>
@@ -202,7 +202,7 @@ export default async function StatsPage() {
       <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-baseline justify-between">
           <p className="font-semibold text-zinc-900">Ingresos por día</p>
-          <p className="text-xs text-zinc-400">Citas confirmadas y completadas</p>
+          <p className="text-xs text-zinc-500">Citas confirmadas y completadas</p>
         </div>
         <div className="overflow-x-auto">
           <div className="flex h-44 items-end gap-0.5 sm:gap-1">
@@ -216,7 +216,7 @@ export default async function StatsPage() {
                   {d.label}: {formatPrice(d.revenue)}
                 </span>
                 {i % 5 === 0 && (
-                  <span className="absolute -bottom-5 left-0 whitespace-nowrap text-[10px] text-zinc-400">{d.label}</span>
+                  <span className="absolute -bottom-5 left-0 whitespace-nowrap text-[10px] text-zinc-500">{d.label}</span>
                 )}
               </div>
             ))}
@@ -237,7 +237,7 @@ export default async function StatsPage() {
               const c = hours.get(h) ?? 0
               return (
                 <div key={h} className="flex items-center gap-2 text-xs">
-                  <span className="w-10 tabular-nums text-zinc-400">{String(h).padStart(2, '0')}:00</span>
+                  <span className="w-10 tabular-nums text-zinc-500">{String(h).padStart(2, '0')}:00</span>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
                     <div className="h-full rounded-full bg-amber-400" style={{ width: `${(c / maxHour) * 100}%` }} />
                   </div>
@@ -258,7 +258,7 @@ function RankCard({ title, rows }: { title: string; rows: { name: string; count:
     <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
       <p className="mb-4 font-semibold text-zinc-900">{title}</p>
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-sm text-zinc-400">Aún no hay datos en este periodo</p>
+        <p className="py-6 text-center text-sm text-zinc-500">Aún no hay datos en este periodo</p>
       ) : (
         <div className="space-y-3">
           {rows.map((r, i) => (
@@ -274,7 +274,7 @@ function RankCard({ title, rows }: { title: string; rows: { name: string; count:
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
                   <div className="h-full rounded-full bg-zinc-900" style={{ width: `${(r.revenue / max) * 100}%` }} />
                 </div>
-                <span className="w-14 text-right text-[11px] text-zinc-400">{r.count} cita{r.count !== 1 ? 's' : ''}</span>
+                <span className="w-14 text-right text-[11px] text-zinc-500">{r.count} cita{r.count !== 1 ? 's' : ''}</span>
               </div>
             </div>
           ))}

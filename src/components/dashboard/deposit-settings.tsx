@@ -105,7 +105,7 @@ export function DepositSettings({ businessId, depositAmount, hasAccount, charges
         {/* Deposit amount */}
         <div>
           <label htmlFor="deposit" className="text-sm font-medium text-zinc-700">Importe de la señal</label>
-          <p className="mb-2 text-xs text-zinc-400">
+          <p className="mb-2 text-xs text-zinc-500">
             Lo paga el cliente al reservar online. Déjalo vacío o en 0 para no pedir señal.
             Si el servicio cuesta menos, se cobra el precio del servicio.
           </p>
@@ -119,7 +119,7 @@ export function DepositSettings({ businessId, depositAmount, hasAccount, charges
                 placeholder="0"
                 className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-3 pr-8 text-sm text-zinc-900 focus:border-zinc-400 focus:outline-none"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-zinc-400">€</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">€</span>
             </div>
             <Button
               type="button"

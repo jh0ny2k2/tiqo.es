@@ -1,6 +1,7 @@
 'use client'
 
-import { use, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
+import { Honeypot, Turnstile, isTurnstileEnabled } from '@/components/turnstile'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -45,8 +46,27 @@ export default function RegisterPage({ searchParams }: Props) {
 
   const accountType = watch('accountType')
 
+  // Anti-spam: hidden honeypot, minimum fill time and (optional) Turnstile.
+  const [honeypot, setHoneypot] = useState('')
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
+  const openedAt = useRef(0)
+  useEffect(() => { openedAt.current = Date.now() }, [])
+
   const onSubmit = async (data: FormData) => {
     setServerError(null)
+    if (honeypot) {
+      setSuccess(true) // pretend it worked; bots get no signal
+      return
+    }
+    if (Date.now() - openedAt.current < 2500) {
+      setServerError('Has ido muy rápido. Espera un segundo y vuelve a intentarlo.')
+      return
+    }
+    if (isTurnstileEnabled && !captchaToken) {
+      setServerError('Completa la verificación de seguridad.')
+      return
+    }
     const supabase = createClient()
 
     const invitePath = invite ? `/invitacion/${invite}` : null
@@ -58,11 +78,15 @@ export default function RegisterPage({ searchParams }: Props) {
         emailRedirectTo: invitePath
           ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(invitePath)}`
           : `${window.location.origin}/auth/callback`,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     })
 
     if (error) {
       setServerError(error.message)
+      // Turnstile tokens are single-use: get a fresh one for the next try.
+      setCaptchaToken(null)
+      setCaptchaKey((k) => k + 1)
       return
     }
 
@@ -137,7 +161,7 @@ export default function RegisterPage({ searchParams }: Props) {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="relative space-y-4">
             <Input
               label="Nombre completo"
               placeholder="Tu nombre"
@@ -168,12 +192,15 @@ export default function RegisterPage({ searchParams }: Props) {
               </p>
             )}
 
+            <Honeypot value={honeypot} onChange={setHoneypot} />
+            <Turnstile key={captchaKey} onToken={setCaptchaToken} />
+
             <Button type="submit" fullWidth loading={isSubmitting} size="lg" className="mt-2">
               {invite ? 'Crear mi cuenta' : accountType === 'business' ? 'Crear cuenta de negocio' : 'Crear cuenta'}
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-zinc-400">
+          <p className="mt-4 text-center text-xs text-zinc-500">
             Al registrarte aceptas nuestros{' '}
             <Link href="/legal/terminos" className="underline">Términos</Link> y{' '}
             <Link href="/legal/privacidad" className="underline">Política de privacidad</Link>.

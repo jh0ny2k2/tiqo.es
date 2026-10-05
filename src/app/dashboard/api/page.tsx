@@ -83,7 +83,7 @@ export default async function ApiPage() {
           ))}
         </div>
 
-        <p className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">Ejemplo</p>
+        <p className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Ejemplo</p>
         <div className="overflow-x-auto rounded-xl bg-zinc-950 p-4">
           <pre className="text-xs leading-relaxed text-zinc-300">{`curl -X POST ${base}/api/v1/appointments \\
   -H "Authorization: Bearer tq_live_…" \\

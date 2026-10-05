@@ -19,7 +19,7 @@ export function CancelAppointment({ appointmentId, canCancel, policyHours, phone
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
   const [pending, startTransition] = useTransition()
 
-  const muted = dark ? 'text-white/50' : 'text-zinc-400'
+  const muted = dark ? 'text-white/50' : 'text-zinc-500'
 
   if (result) {
     return (

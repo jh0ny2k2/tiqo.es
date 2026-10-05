@@ -147,7 +147,7 @@ export function WeekCalendar({ appointments, employees, services, customers, bus
           <button
             onClick={goPrev}
             aria-label="Anterior"
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+            className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -158,7 +158,7 @@ export function WeekCalendar({ appointments, employees, services, customers, bus
           <button
             onClick={goNext}
             aria-label="Siguiente"
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+            className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -247,7 +247,7 @@ export function WeekCalendar({ appointments, employees, services, customers, bus
             <div className="py-3" /> {/* time gutter */}
             {days.map((day) => (
               <div key={day.toISOString()} className="py-3 text-center border-l border-zinc-100 first:border-l-0">
-                <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide">
+                <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
                   {format(day, 'EEE', { locale: es })}
                 </p>
                 <p className={`mt-0.5 text-sm font-bold ${isToday(day, { in: inAppTz }) ? 'text-zinc-900' : 'text-zinc-500'}`}>
@@ -276,7 +276,7 @@ export function WeekCalendar({ appointments, employees, services, customers, bus
                 {HOURS.map((h) => (
                   <div
                     key={h}
-                    className="absolute right-2 text-[10px] text-zinc-400 leading-none"
+                    className="absolute right-2 text-[10px] text-zinc-500 leading-none"
                     style={{ top: (h - HOUR_START) * PX_PER_HOUR - 6 }}
                   >
                     {String(h).padStart(2, '0')}:00
@@ -410,19 +410,19 @@ export function WeekCalendar({ appointments, employees, services, customers, bus
 
             <div className="grid grid-cols-2 gap-2 rounded-xl bg-zinc-50 p-3">
               <div>
-                <p className="text-xs text-zinc-400">Profesional</p>
+                <p className="text-xs text-zinc-500">Profesional</p>
                 <p className="font-medium text-zinc-900">{getEmp(selectedApt)?.name ?? '—'}</p>
               </div>
               <div>
-                <p className="text-xs text-zinc-400">Precio</p>
+                <p className="text-xs text-zinc-500">Precio</p>
                 <p className="font-semibold text-zinc-900">{formatPrice(selectedApt.price)}</p>
               </div>
               <div>
-                <p className="text-xs text-zinc-400">Inicio</p>
+                <p className="text-xs text-zinc-500">Inicio</p>
                 <p className="font-medium text-zinc-900">{formatTime(selectedApt.start_time)}</p>
               </div>
               <div>
-                <p className="text-xs text-zinc-400">Fin</p>
+                <p className="text-xs text-zinc-500">Fin</p>
                 <p className="font-medium text-zinc-900">{formatTime(selectedApt.end_time)}</p>
               </div>
             </div>

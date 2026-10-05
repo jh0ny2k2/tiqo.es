@@ -77,7 +77,7 @@ export function CustomerNav({ userName }: CustomerNavProps) {
               {initials}
             </div>
             <span className="hidden text-sm font-medium text-zinc-700 sm:block">{firstName}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+            <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
           </button>
 
           {open && (

@@ -24,9 +24,9 @@ export function LegalPage({ title, intro, children }: Props) {
       </nav>
 
       <main className="mx-auto max-w-3xl px-4 py-12">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">Información legal</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Información legal</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-zinc-900">{title}</h1>
-        <p className="mt-2 text-sm text-zinc-400">Última actualización: {LEGAL.lastUpdated}</p>
+        <p className="mt-2 text-sm text-zinc-500">Última actualización: {LEGAL.lastUpdated}</p>
         {intro && <p className="mt-6 text-zinc-600 leading-relaxed">{intro}</p>}
 
         <div className="legal-content mt-8 space-y-8 text-[15px] leading-relaxed text-zinc-600">

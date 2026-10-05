@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Turnstile, isTurnstileEnabled } from '@/components/turnstile'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -23,6 +24,8 @@ export function LoginForm() {
   const searchParams = useSearchParams()
   const redirectTo = safeRedirectPath(searchParams.get('redirectTo'))
   const [serverError, setServerError] = useState<string | null>(null)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const {
     register,
@@ -33,10 +36,20 @@ export function LoginForm() {
   const onSubmit = async (data: FormData) => {
     setServerError(null)
     const supabase = createClient()
-    const { data: authData, error } = await supabase.auth.signInWithPassword(data)
+    if (isTurnstileEnabled && !captchaToken) {
+      setServerError('Completa la verificación de seguridad.')
+      return
+    }
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
+      ...data,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    })
 
     if (error) {
       setServerError('Email o contraseña incorrectos.')
+      // Turnstile tokens are single-use: get a fresh one for the next try.
+      setCaptchaToken(null)
+      setCaptchaKey((k) => k + 1)
       return
     }
 
@@ -85,6 +98,8 @@ export function LoginForm() {
             {serverError}
           </p>
         )}
+
+        <Turnstile key={captchaKey} onToken={setCaptchaToken} />
 
         <Button type="submit" fullWidth loading={isSubmitting} size="lg" className="mt-2">
           Iniciar sesión
