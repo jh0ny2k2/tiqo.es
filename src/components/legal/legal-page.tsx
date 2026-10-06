@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { Scissors } from 'lucide-react'
 import { LEGAL, LEGAL_LINKS } from '@/lib/legal'
+import { Logo } from '@/components/brand/logo'
 
 interface Props {
   title: string
@@ -14,10 +14,7 @@ export function LegalPage({ title, intro, children }: Props) {
       <nav className="border-b border-zinc-100">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900">
-              <Scissors className="h-3.5 w-3.5 text-white" />
-            </div>
-            <span className="font-bold text-zinc-900">{LEGAL.brand}</span>
+            <Logo size="sm" />
           </Link>
           <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-900">Volver al inicio</Link>
         </div>

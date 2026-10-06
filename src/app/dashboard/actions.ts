@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { ACTIVE_BUSINESS_COOKIE } from '@/lib/business'
+import { ACTIVE_BUSINESS_COOKIE, requireOwner } from '@/lib/business'
 import { revalidatePath } from 'next/cache'
 import { sendBookingConfirmation, sendCancellationToCustomer } from '@/lib/booking-emails'
 import { releaseDeposit } from '@/lib/deposits'
@@ -65,4 +65,23 @@ export async function switchBusiness(businessId: string) {
     })
   }
   redirect('/dashboard')
+}
+
+const ONBOARDING_FLAGS = ['hours', 'shared', 'dismissed'] as const
+export type OnboardingFlag = (typeof ONBOARDING_FLAGS)[number]
+
+/** Marks a manual step of the "Primeros pasos" checklist on the active business. */
+export async function markOnboarding(flag: OnboardingFlag): Promise<void> {
+  if (!ONBOARDING_FLAGS.includes(flag)) return
+  const { businessId } = await requireOwner()
+  const supabase = await createClient()
+  const { data } = await supabase.from('businesses').select('onboarding').eq('id', businessId).single()
+  const current = (data?.onboarding ?? {}) as Record<string, string>
+  if (current[flag]) return
+  // RLS: only owners can update their business.
+  await supabase
+    .from('businesses')
+    .update({ onboarding: { ...current, [flag]: new Date().toISOString() } })
+    .eq('id', businessId)
+  revalidatePath('/dashboard')
 }

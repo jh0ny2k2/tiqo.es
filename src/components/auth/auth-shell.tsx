@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Scissors } from 'lucide-react'
+import { Logo } from '@/components/brand/logo'
 
 export function AuthShell({ title, subtitle, children, footer }: {
   title: string
@@ -12,10 +12,7 @@ export function AuthShell({ title, subtitle, children, footer }: {
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Link href="/" className="mb-6 inline-flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900">
-              <Scissors className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-xl font-bold text-zinc-900">Tiqo</span>
+            <Logo size="md" />
           </Link>
           <h1 className="text-2xl font-bold text-zinc-900">{title}</h1>
           {subtitle && <p className="mt-1.5 text-sm text-zinc-500">{subtitle}</p>}

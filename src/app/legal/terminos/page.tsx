@@ -36,10 +36,11 @@ export default function TerminosPage() {
           <><strong className="text-zinc-900">Prueba gratuita</strong>: 30 días sin tarjeta, con las funciones del plan de prueba. Al terminar, el panel queda bloqueado y la página pública deja de aceptar reservas hasta que se contrate un plan. Los datos se conservan.</>,
           <><strong className="text-zinc-900">{PLANS.pro.name}</strong>: {formatPlanPrice(PLANS.pro.priceCents)} € al mes.</>,
           <><strong className="text-zinc-900">{PLANS.business.name}</strong>: {formatPlanPrice(PLANS.business.priceCents)} € al mes.</>,
-          'Los impuestos aplicables se indican en la página de pago antes de confirmar la compra.',
+          'Los precios mostrados incluyen el IVA. El desglose del impuesto aparece en la página de pago y en la factura, que se emite a nombre del negocio (con su NIF/CIF si lo indica) y se envía por email cada mes.',
           'Las suscripciones se renuevan automáticamente cada mes y se cobran con la tarjeta indicada, a través de Stripe.',
           'Puedes cambiar de plan o cancelar en cualquier momento desde "Plan y facturación". La cancelación tiene efecto al final del periodo ya pagado. Salvo que la ley disponga otra cosa, no se reembolsan los periodos ya facturados.',
           'Podemos cambiar los precios avisando con al menos 30 días de antelación. Si no estás de acuerdo, puedes cancelar antes de que se apliquen.',
+          'Programa “Invita y gana”: el negocio invitado obtiene 30 días más de prueba al registrarse con un enlace de invitación; quien invita obtiene el importe de un mes de su plan (como saldo en su próxima factura, o 30 días más de prueba si aún no paga) cuando el invitado paga su primera suscripción. Solo cuentan negocios nuevos y reales; podemos anular premios obtenidos con cuentas falsas o duplicadas.',
         ]} />
       </Section>
 

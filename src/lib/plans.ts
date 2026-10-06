@@ -1,4 +1,5 @@
 export type PlanId = 'free' | 'pro' | 'business'
+export type BillingInterval = 'month' | 'year'
 export type EffectivePlan = PlanId | 'expired'
 
 export type Feature =
@@ -16,6 +17,8 @@ export interface PlanConfig {
   id: PlanId
   name: string
   priceCents: number
+  /** Annual price: 10 months, i.e. 2 months free. */
+  yearlyPriceCents: number
   tagline: string
   maxEmployees: number
   maxLocations: number
@@ -32,6 +35,7 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     id: 'free',
     name: 'Prueba',
     priceCents: 0,
+    yearlyPriceCents: 0,
     tagline: '1 mes gratis, sin tarjeta',
     maxEmployees: 1,
     maxLocations: 1,
@@ -42,6 +46,7 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     id: 'pro',
     name: 'Pro',
     priceCents: 1500,
+    yearlyPriceCents: 15000,
     tagline: 'Para negocios en crecimiento',
     maxEmployees: Infinity,
     maxLocations: 1,
@@ -52,6 +57,7 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     id: 'business',
     name: 'Business',
     priceCents: 2999,
+    yearlyPriceCents: 29990,
     tagline: 'Para negocios con varios locales',
     maxEmployees: Infinity,
     maxLocations: 3,
@@ -83,6 +89,7 @@ export interface SubscriptionRow {
   current_period_end: string | null
   stripe_customer_id?: string | null
   stripe_subscription_id?: string | null
+  billing_interval?: string | null
 }
 
 export interface PlanState {
@@ -115,4 +122,14 @@ export function formatPlanPrice(cents: number): string {
   if (cents === 0) return '0'
   const euros = cents / 100
   return Number.isInteger(euros) ? String(euros) : euros.toFixed(2).replace('.', ',')
+}
+
+/** What the plan costs per month when paid yearly (e.g. 150 €/año → 12,50). */
+export function yearlyMonthlyCents(plan: PlanConfig): number {
+  return Math.round(plan.yearlyPriceCents / 12)
+}
+
+/** Saving of the annual plan versus 12 monthly payments, in cents. */
+export function yearlySavingCents(plan: PlanConfig): number {
+  return plan.priceCents * 12 - plan.yearlyPriceCents
 }

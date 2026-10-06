@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { getDayName } from '@/lib/utils'
 import { Check } from 'lucide-react'
+import { markOnboarding } from '@/app/dashboard/actions'
 import type { BusinessHour, DayOfWeek } from '@/types/database'
 
 interface Props {
@@ -73,6 +74,7 @@ export function HoursSettingsForm({ businessId, hours }: Props) {
       }
     }
 
+    await markOnboarding('hours').catch(() => {})
     setLoading(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)

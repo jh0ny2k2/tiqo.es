@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getSessionUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { requireOwner } from '@/lib/business'
 import { hasFeature } from '@/lib/plans'
@@ -6,6 +6,9 @@ import { isStripeConfigured, syncStripeAccountStatus } from '@/lib/stripe'
 import { BusinessSettingsForm } from '@/components/dashboard/business-settings-form'
 import { HoursSettingsForm } from '@/components/dashboard/hours-settings-form'
 import { DepositSettings } from '@/components/dashboard/deposit-settings'
+import { NotificationSettings } from '@/components/dashboard/notification-settings'
+import { LoyaltySettings } from '@/components/dashboard/loyalty-settings'
+import { isEmailConfigured } from '@/lib/notifications'
 import { UpgradeCard } from '@/components/dashboard/upgrade-card'
 import type { Business, BusinessHour } from '@/types/database'
 
@@ -18,9 +21,10 @@ export default async function SettingsPage({ searchParams }: Props) {
   const supabase = await createClient()
   const { businessId, plan } = await requireOwner()
 
-  const [{ data: bizRaw }, { data: hoursRaw }] = await Promise.all([
+  const [{ data: bizRaw }, { data: hoursRaw }, user] = await Promise.all([
     supabase.from('businesses').select('*').eq('id', businessId).single(),
     supabase.from('business_hours').select('*').eq('business_id', businessId).order('day_of_week'),
+    getSessionUser(),
   ])
 
   const business = bizRaw as Business | null
@@ -42,6 +46,21 @@ export default async function SettingsPage({ searchParams }: Props) {
 
       <BusinessSettingsForm business={business} canBrand={hasFeature(plan.plan, 'branding')} />
       <HoursSettingsForm businessId={business.id} hours={hours} />
+      <LoyaltySettings
+        businessId={business.id}
+        enabled={business.loyalty_enabled ?? false}
+        visits={business.loyalty_visits ?? 10}
+        reward={business.loyalty_reward ?? 'Un corte gratis'}
+      />
+      <NotificationSettings
+        businessId={business.id}
+        notifyBusiness={business.notify_new_booking ?? true}
+        notifyEmployee={business.notify_employee_new_booking ?? true}
+        askForReviews={business.ask_for_reviews ?? true}
+        weeklyReport={business.weekly_report ?? true}
+        inbox={business.email || user?.email || null}
+        emailConfigured={isEmailConfigured()}
+      />
 
       {canDeposit ? (
         <DepositSettings

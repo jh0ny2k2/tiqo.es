@@ -10,9 +10,9 @@ export async function GET(request: Request) {
     .eq('business_id', auth.businessId)
     .order('name')
 
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return auth.json({ error: error.message }, { status: 500 })
 
-  return Response.json({
+  return auth.json({
     data: (data ?? []).map(({ employee_services, ...e }) => ({
       ...e,
       service_ids: (employee_services as { service_id: string }[]).map((s) => s.service_id),

@@ -15,5 +15,6 @@ export const config = {
     '/auth/:path*',
     '/invitacion/:path*',
     '/negocio/:slug/reservar/:path*',
+    '/admin/:path*',
   ],
 }

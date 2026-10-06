@@ -1,12 +1,16 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import {
-  Scissors, Calendar, Users, Bell, BarChart3, Check, ChevronDown, Shield, Smartphone,
+  Calendar, Users, Bell, BarChart3, Check, ChevronDown, Shield, Smartphone,
   CreditCard, MapPin, KeyRound, Palette, Globe, MessageCircle, RotateCcw, Mail,
-  ArrowRight, Minus, Clock, Sparkles, Menu,
+  ArrowRight, Minus, Clock, Menu,
 } from 'lucide-react'
-import { PLANS, formatPlanPrice, hasFeature, type Feature, type PlanId } from '@/lib/plans'
+import { PLANS, hasFeature, type Feature, type PlanId } from '@/lib/plans'
 import { LEGAL, LEGAL_LINKS } from '@/lib/legal'
+import { Logo as BrandLogo } from '@/components/brand/logo'
+import { PricingCards } from '@/components/landing/pricing-cards'
+import { SEO_PAGE_LIST } from '@/lib/seo-pages'
+import { hasYearlyPrices } from '@/lib/stripe'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -19,6 +23,7 @@ const NAV = [
   { href: '#como-funciona', label: 'Cómo funciona' },
   { href: '#precios', label: 'Precios' },
   { href: '#faq', label: 'Preguntas' },
+  { href: '/explorar', label: 'Buscar barbería' },
   { href: '/contacto', label: 'Contacto' },
 ]
 
@@ -123,25 +128,8 @@ const FAQ = [
   },
 ]
 
-function PriceTag({ id }: { id: PlanId }) {
-  const p = PLANS[id]
-  if (id === 'free') return <>Gratis</>
-  return (
-    <>
-      {formatPlanPrice(p.priceCents)}€<span className="text-base font-medium opacity-60"> /mes</span>
-    </>
-  )
-}
-
 function Logo({ dark = false }: { dark?: boolean }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${dark ? 'bg-white' : 'bg-zinc-900'}`}>
-        <Scissors className={`h-4 w-4 ${dark ? 'text-zinc-900' : 'text-white'}`} />
-      </span>
-      <span className={`text-lg font-bold ${dark ? 'text-white' : 'text-zinc-900'}`}>{LEGAL.brand}</span>
-    </span>
-  )
+  return <BrandLogo size="md" light={dark} />
 }
 
 /* ── Product illustration (pure HTML/CSS) ── */
@@ -443,48 +431,7 @@ export default function LandingPage() {
             <p className="mt-4 text-zinc-500">Empieza con 30 días gratis. Sin permanencia ni comisiones por reserva.</p>
           </div>
 
-          <div className="mt-14 grid gap-5 lg:grid-cols-3">
-            {PLAN_ORDER.map((id) => {
-              const p = PLANS[id]
-              const featured = id === 'pro'
-              return (
-                <div
-                  key={id}
-                  className={`relative flex flex-col rounded-3xl p-7 ${
-                    featured ? 'bg-zinc-950 text-white shadow-2xl shadow-zinc-900/20 lg:-my-3 lg:py-10' : 'border border-zinc-200 bg-white'
-                  }`}
-                >
-                  {featured && (
-                    <span className="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-zinc-900">
-                      <Sparkles className="h-3 w-3" /> El más elegido
-                    </span>
-                  )}
-                  <p className="text-lg font-bold">{p.name}</p>
-                  <p className={`text-sm ${featured ? 'text-zinc-500' : 'text-zinc-500'}`}>{p.tagline}</p>
-                  <p className="mt-6 text-5xl font-black tracking-tight"><PriceTag id={id} /></p>
-                  <p className={`mt-1 text-xs ${featured ? 'text-zinc-500' : 'text-zinc-500'}`}>
-                    {id === 'free' ? 'Durante 30 días' : 'Se renueva cada mes · cancela cuando quieras'}
-                  </p>
-                  <ul className="mt-7 flex-1 space-y-3">
-                    {p.highlights.map((h) => (
-                      <li key={h} className="flex items-start gap-2.5 text-sm">
-                        <Check className={`mt-0.5 h-4 w-4 shrink-0 ${featured ? 'text-amber-400' : 'text-emerald-500'}`} />
-                        <span className={featured ? 'text-zinc-300' : 'text-zinc-600'}>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href="/auth/register"
-                    className={`mt-8 block rounded-xl py-3 text-center text-sm font-semibold transition-colors ${
-                      featured ? 'bg-white text-zinc-900 hover:bg-zinc-100' : 'bg-zinc-900 text-white hover:bg-zinc-700'
-                    }`}
-                  >
-                    {id === 'free' ? 'Empezar prueba gratis' : `Probar gratis y elegir ${p.name}`}
-                  </Link>
-                </div>
-              )
-            })}
-          </div>
+          <PricingCards yearlyAvailable={hasYearlyPrices()} />
 
           {/* Comparison */}
           <div className="mt-16">
@@ -580,7 +527,14 @@ export default function LandingPage() {
             <ul className="mt-3 space-y-2 text-sm text-zinc-500">
               {NAV.map((n) => <li key={n.href}><a href={n.href} className="hover:text-zinc-900">{n.label}</a></li>)}
               <li><Link href="/ayuda" className="hover:text-zinc-900">Centro de ayuda</Link></li>
+              <li><Link href="/barberias" className="hover:text-zinc-900">Barberías por ciudad</Link></li>
               <li><Link href="/auth/login" className="hover:text-zinc-900">Iniciar sesión</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Recursos</p>
+            <ul className="mt-3 space-y-2 text-sm text-zinc-500">
+              {SEO_PAGE_LIST.map((p) => <li key={p.slug}><Link href={`/${p.slug}`} className="hover:text-zinc-900">{p.title.split(':')[0]}</Link></li>)}
             </ul>
           </div>
           <div>

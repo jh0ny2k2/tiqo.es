@@ -1,6 +1,6 @@
 import 'server-only'
 import Stripe from 'stripe'
-import type { PlanId } from '@/lib/plans'
+import type { BillingInterval, PlanId } from '@/lib/plans'
 import { createServiceClient } from '@/lib/supabase/admin'
 
 let client: Stripe | null = null
@@ -16,15 +16,21 @@ export function getStripe(): Stripe {
   return client
 }
 
-export function priceIdFor(plan: Exclude<PlanId, 'free'>): string | undefined {
+export function priceIdFor(plan: Exclude<PlanId, 'free'>, interval: BillingInterval = 'month'): string | undefined {
+  if (interval === 'year') return plan === 'pro' ? process.env.STRIPE_PRICE_PRO_YEARLY : process.env.STRIPE_PRICE_BUSINESS_YEARLY
   return plan === 'pro' ? process.env.STRIPE_PRICE_PRO : process.env.STRIPE_PRICE_BUSINESS
 }
 
 export function planForPriceId(priceId: string | undefined | null): Exclude<PlanId, 'free'> | null {
   if (!priceId) return null
-  if (priceId === process.env.STRIPE_PRICE_PRO) return 'pro'
-  if (priceId === process.env.STRIPE_PRICE_BUSINESS) return 'business'
+  if (priceId === process.env.STRIPE_PRICE_PRO || priceId === process.env.STRIPE_PRICE_PRO_YEARLY) return 'pro'
+  if (priceId === process.env.STRIPE_PRICE_BUSINESS || priceId === process.env.STRIPE_PRICE_BUSINESS_YEARLY) return 'business'
   return null
+}
+
+/** Whether the annual prices are set up (otherwise the toggle is hidden). */
+export function hasYearlyPrices(): boolean {
+  return Boolean(process.env.STRIPE_PRICE_PRO_YEARLY && process.env.STRIPE_PRICE_BUSINESS_YEARLY)
 }
 
 /** Pull Connect status from Stripe so settings are correct right after onboarding. */

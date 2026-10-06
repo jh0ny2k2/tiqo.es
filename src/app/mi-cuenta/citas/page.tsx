@@ -3,19 +3,42 @@ import { redirect } from 'next/navigation'
 import { StatusBadge } from '@/components/ui/badge'
 import { Avatar } from '@/components/ui/avatar'
 import { formatPrice, formatDate, formatTime, formatDuration } from '@/lib/utils'
-import { Clock, CalendarDays, ArrowRight, Scissors, CheckCircle2 } from 'lucide-react'
+import { Clock, CalendarDays, CalendarClock, ArrowRight, Scissors, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 import { CustomerNav } from '@/components/customer/customer-nav'
 import { CancelAppointment } from '@/components/customer/cancel-appointment'
+import { RateAppointment } from '@/components/customer/rate-appointment'
+import { LoyaltyCards, type LoyaltyCard } from '@/components/customer/loyalty-cards'
 import type { AppointmentStatus } from '@/types/database'
 
 interface Apt {
   id: string; start_time: string; end_time: string; status: string; price: number
   deposit_status: string
-  employees: unknown; services: unknown; businesses: unknown
+  reschedule_count: number
+  employees: unknown; services: unknown; businesses: unknown; reviews: unknown
 }
 
 const HOUR_MS = 3_600_000
+
+function canReschedule(apt: Apt, now: number) {
+  const policyHours = getField<number>(apt.businesses, 'cancellation_policy_hours') ?? 24
+  return apt.deposit_status !== 'pending'
+    && (apt.reschedule_count ?? 0) < 2
+    && new Date(apt.start_time).getTime() - policyHours * HOUR_MS > now
+}
+
+function RescheduleLink({ apt, dark = false }: { apt: Apt; dark?: boolean }) {
+  return (
+    <Link
+      href={`/mi-cuenta/citas/${apt.id}/cambiar`}
+      className={dark
+        ? 'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-100'
+        : 'inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-200'}
+    >
+      <CalendarClock className="h-3.5 w-3.5" /> Cambiar hora
+    </Link>
+  )
+}
 
 function cancelProps(apt: Apt, now: number) {
   const policyHours = getField<number>(apt.businesses, 'cancellation_policy_hours') ?? 24
@@ -35,23 +58,22 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
   const user = await getSessionUser()
   if (!user) redirect('/auth/login?redirectTo=/mi-cuenta/citas')
 
-  const { data: customerIds } = await supabase
-    .from('customers')
-    .select('id')
-    .eq('user_id', user.id)
-
-  const ids = (customerIds ?? []).map((c) => c.id)
-
-  const { data: apts } = ids.length > 0
-    ? await supabase
-        .from('appointments')
-        .select(`id, start_time, end_time, status, price, deposit_status,
-          employees(name, avatar_url),
-          services(name, duration_minutes),
-          businesses(name, slug, phone, cancellation_policy_hours)`)
-        .in('customer_id', ids)
-        .order('start_time', { ascending: false })
-    : { data: [] }
+  // One round of queries: own appointments (filtered through the customer
+  // row, so owners/staff don't see their business's agenda here) + cards.
+  const [{ data: apts }, { data: cardsData }] = await Promise.all([
+    supabase
+      .from('appointments')
+      .select(`id, start_time, end_time, status, price, deposit_status, reschedule_count,
+        customers!inner(user_id),
+        employees(name, avatar_url),
+        services(name, duration_minutes),
+        businesses(name, slug, phone, cancellation_policy_hours),
+        reviews(rating)`)
+      .eq('customers.user_id', user.id)
+      .order('start_time', { ascending: false }),
+    supabase.rpc('my_loyalty_cards'),
+  ])
+  const loyaltyCards = (cardsData ?? []) as LoyaltyCard[]
 
   const now      = new Date()
   const all      = (apts ?? []) as Apt[]
@@ -118,7 +140,8 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
               </span>
               <span className="font-bold text-lg">{formatPrice(next.price)}</span>
             </div>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {canReschedule(next, now.getTime()) && <RescheduleLink apt={next} dark />}
               <CancelAppointment {...cancelProps(next, now.getTime())} dark />
             </div>
           </div>
@@ -149,7 +172,8 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
               {upcoming.slice(1).map((apt) => (
                 <div key={apt.id} className="space-y-1.5">
                   <AppointmentRow apt={apt} />
-                  <div className="px-4">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4">
+                    {canReschedule(apt, now.getTime()) && <RescheduleLink apt={apt} />}
                     <CancelAppointment {...cancelProps(apt, now.getTime())} />
                   </div>
                 </div>
@@ -157,6 +181,8 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
             </div>
           </section>
         )}
+
+        <LoyaltyCards cards={loyaltyCards} />
 
         {/* Past appointments */}
         {past.length > 0 && (
@@ -166,9 +192,23 @@ export default async function MyAppointmentsPage({ searchParams }: { searchParam
             </h2>
             <div className="overflow-hidden rounded-2xl border border-zinc-100 bg-white shadow-sm">
               <div className="divide-y divide-zinc-50">
-                {past.map((apt) => (
-                  <AppointmentRow key={apt.id} apt={apt} muted />
-                ))}
+                {past.map((apt) => {
+                  const canRate = !['cancelled', 'no_show'].includes(apt.status) && apt.deposit_status !== 'pending'
+                  return (
+                    <div key={apt.id}>
+                      <AppointmentRow apt={apt} muted />
+                      {canRate && (
+                        <div className="-mt-1 flex justify-end px-4 pb-3">
+                          <RateAppointment
+                            appointmentId={apt.id}
+                            businessName={getField<string>(apt.businesses, 'name') ?? 'el negocio'}
+                            rating={getField<number>(apt.reviews, 'rating')}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </section>

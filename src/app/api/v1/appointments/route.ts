@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { apiError, authenticateApiRequest } from '@/lib/api-keys'
+import { authenticateApiRequest } from '@/lib/api-keys'
 import { sendBookingConfirmation } from '@/lib/booking-emails'
 
 const STATUSES = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'] as const
@@ -25,21 +25,21 @@ export async function GET(request: Request) {
     .limit(limit)
 
   if (from) {
-    if (Number.isNaN(Date.parse(from))) return apiError(400, '`from` debe ser una fecha ISO 8601')
+    if (Number.isNaN(Date.parse(from))) return auth.error(400, '`from` debe ser una fecha ISO 8601')
     query = query.gte('start_time', new Date(from).toISOString())
   }
   if (to) {
-    if (Number.isNaN(Date.parse(to))) return apiError(400, '`to` debe ser una fecha ISO 8601')
+    if (Number.isNaN(Date.parse(to))) return auth.error(400, '`to` debe ser una fecha ISO 8601')
     query = query.lte('start_time', new Date(to).toISOString())
   }
   if (status) {
-    if (!(STATUSES as readonly string[]).includes(status)) return apiError(400, `\`status\` debe ser uno de: ${STATUSES.join(', ')}`)
+    if (!(STATUSES as readonly string[]).includes(status)) return auth.error(400, `\`status\` debe ser uno de: ${STATUSES.join(', ')}`)
     query = query.eq('status', status)
   }
 
   const { data, error } = await query
-  if (error) return apiError(500, error.message)
-  return Response.json({ data })
+  if (error) return auth.error(500, error.message)
+  return auth.json({ data })
 }
 
 const createSchema = z.object({
@@ -63,12 +63,12 @@ export async function POST(request: Request) {
   try {
     body = await request.json()
   } catch {
-    return apiError(400, 'El cuerpo debe ser JSON')
+    return auth.error(400, 'El cuerpo debe ser JSON')
   }
 
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) {
-    return Response.json({ error: 'Datos no válidos', details: parsed.error.issues }, { status: 422 })
+    return auth.json({ error: 'Datos no válidos', details: parsed.error.issues }, { status: 422 })
   }
   const input = parsed.data
 
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     .eq('business_id', businessId)
     .eq('is_active', true)
     .maybeSingle()
-  if (!service) return apiError(404, 'Servicio no encontrado')
+  if (!service) return auth.error(404, 'Servicio no encontrado')
 
   // Reuse the customer by email when possible.
   let customerId: string | null = null
@@ -104,12 +104,14 @@ export async function POST(request: Request) {
       })
       .select('id')
       .single()
-    if (error || !created) return apiError(500, 'No se pudo crear el cliente')
+    if (error || !created) return auth.error(500, 'No se pudo crear el cliente')
     customerId = created.id
   }
 
   const start = new Date(input.start_time)
-  const end = new Date(start.getTime() + service.duration_minutes * 60_000)
+  // The professional may take longer or shorter than the service default.
+  const { data: ownDuration } = await admin.rpc('service_duration_for', { p_employee_id: input.employee_id, p_service_id: input.service_id })
+  const end = new Date(start.getTime() + ((ownDuration as number | null) ?? service.duration_minutes) * 60_000)
 
   const { data: apt, error } = await admin.rpc('create_appointment_safely', {
     p_business_id: businessId,
@@ -123,14 +125,14 @@ export async function POST(request: Request) {
   })
 
   if (error) {
-    if (error.message.includes('SLOT_TAKEN')) return apiError(409, 'Ese horario ya está ocupado')
-    if (error.message.includes('INVALID')) return apiError(422, error.message.replace(/^INVALID:\s*/, ''))
-    if (error.message.includes('BUSINESS_INACTIVE')) return apiError(403, 'El negocio no tiene un plan activo')
-    return apiError(500, 'No se pudo crear la cita')
+    if (error.message.includes('SLOT_TAKEN')) return auth.error(409, 'Ese horario ya está ocupado')
+    if (error.message.includes('INVALID')) return auth.error(422, error.message.replace(/^INVALID:\s*/, ''))
+    if (error.message.includes('BUSINESS_INACTIVE')) return auth.error(403, 'El negocio no tiene un plan activo')
+    return auth.error(500, 'No se pudo crear la cita')
   }
 
   const aptId = (apt as { id: string }).id
   await sendBookingConfirmation(aptId)
   const { data: full } = await admin.from('appointments').select(SELECT).eq('id', aptId).single()
-  return Response.json({ data: full }, { status: 201 })
+  return auth.json({ data: full }, { status: 201 })
 }

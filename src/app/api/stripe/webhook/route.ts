@@ -1,7 +1,8 @@
 import type Stripe from 'stripe'
 import { getStripe, planForPriceId } from '@/lib/stripe'
+import { rewardReferrer } from '@/lib/referrals'
 import { createServiceClient } from '@/lib/supabase/admin'
-import { sendBookingConfirmation } from '@/lib/booking-emails'
+import { sendBookingConfirmation, sendNewBookingToBusiness } from '@/lib/booking-emails'
 
 type DbStatus = 'active' | 'past_due' | 'cancelled'
 
@@ -55,18 +56,32 @@ async function syncSubscription(sub: Stripe.Subscription) {
     return
   }
 
-  const { error } = await admin
-    .from('subscriptions')
-    .upsert({
-      business_id: businessId,
-      plan,
-      status,
-      stripe_customer_id: customerId,
-      stripe_subscription_id: sub.id,
-      current_period_start: item ? new Date(item.current_period_start * 1000).toISOString() : null,
-      current_period_end: item ? new Date(item.current_period_end * 1000).toISOString() : null,
-    }, { onConflict: 'business_id' })
+  const base = {
+    business_id: businessId,
+    plan,
+    status,
+    stripe_customer_id: customerId,
+    stripe_subscription_id: sub.id,
+    current_period_start: item ? new Date(item.current_period_start * 1000).toISOString() : null,
+    current_period_end: item ? new Date(item.current_period_end * 1000).toISOString() : null,
+  }
+  const extra = {
+    billing_interval: item?.price.recurring?.interval === 'year' ? 'year' : 'month',
+    // Scheduled cancellation ("se cancelará el…") and retention pauses.
+    cancel_at: sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : null,
+    paused_until: sub.pause_collection?.resumes_at ? new Date(sub.pause_collection.resumes_at * 1000).toISOString() : null,
+  }
+
+  let { error } = await admin.from('subscriptions').upsert({ ...base, ...extra }, { onConflict: 'business_id' })
+  // Columns from migrations 020/022 not created yet: never lose the essential sync.
+  if (error && (error.code === 'PGRST204' || error.code === '42703')) {
+    console.error('subscriptions: missing columns, run migrations 020 and 022', error.message)
+    ;({ error } = await admin.from('subscriptions').upsert(base, { onConflict: 'business_id' }))
+  }
   if (error) throw error
+
+  // First payment of a business that came through an invitation → reward the inviter.
+  if (status === 'active') await rewardReferrer(businessId)
 }
 
 async function handleDepositPaid(session: Stripe.Checkout.Session) {
@@ -81,7 +96,9 @@ async function handleDepositPaid(session: Stripe.Checkout.Session) {
     .eq('deposit_status', 'pending')
     .neq('status', 'cancelled')
     .select('id')
-  if (updated?.length) await sendBookingConfirmation(appointmentId)
+  if (updated?.length) {
+    await Promise.all([sendBookingConfirmation(appointmentId), sendNewBookingToBusiness(appointmentId)])
+  }
 }
 
 async function handleDepositExpired(session: Stripe.Checkout.Session) {

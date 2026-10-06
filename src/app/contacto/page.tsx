@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Scissors, Mail, LifeBuoy, Clock } from 'lucide-react'
+import { Mail, LifeBuoy, Clock } from 'lucide-react'
 import { LEGAL, LEGAL_LINKS } from '@/lib/legal'
 import { ContactForm } from './contact-form'
+import { Logo } from '@/components/brand/logo'
 
 export const metadata: Metadata = {
   title: 'Contacto',
@@ -16,10 +17,7 @@ export default function ContactPage() {
       <header className="border-b border-zinc-100">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900">
-              <Scissors className="h-3.5 w-3.5 text-white" />
-            </span>
-            <span className="font-bold text-zinc-900">{LEGAL.brand}</span>
+            <Logo size="sm" />
           </Link>
           <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-900">Volver al inicio</Link>
         </div>

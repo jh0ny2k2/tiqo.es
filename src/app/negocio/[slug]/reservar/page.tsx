@@ -1,8 +1,10 @@
 import { notFound, redirect } from 'next/navigation'
 import { createClient, getSessionUser } from '@/lib/supabase/server'
 import { BookingFlow } from '@/components/booking/booking-flow'
-import { Scissors, ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { PoweredByTiqo } from '@/components/powered-by-tiqo'
+import { Logo } from '@/components/brand/logo'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -20,28 +22,30 @@ export default async function BookingPage({ params, searchParams }: Props) {
     redirect(`/auth/login?redirectTo=/negocio/${slug}/reservar${serviceId ? `?service=${serviceId}` : ''}`)
   }
 
-  const { data: business } = await supabase
-    .from('businesses')
-    .select(`
-      id, name, slug, timezone, cancellation_policy_hours, deposit_amount, stripe_charges_enabled, brand_color,
-      services(*),
-      employees(*, employee_services(service_id), employee_hours(*))
-    `)
-    .eq('slug', slug)
-    .eq('is_active', true)
-    .single()
-
-  if (!business) notFound()
-
-  const [{ data: effectivePlan }, { data: existingCustomer }] = await Promise.all([
-    supabase.rpc('business_effective_plan', { bid: business.id }),
+  // Business and "am I already a customer here?" in parallel (one round trip).
+  const [{ data: business }, { data: existingCustomer }] = await Promise.all([
+    supabase
+      .from('businesses')
+      .select(`
+        id, name, slug, timezone, cancellation_policy_hours, deposit_amount, stripe_charges_enabled, brand_color,
+        services(*),
+        business_hours(day_of_week, is_closed),
+        employees(*, employee_services(service_id, duration_minutes), employee_hours(*))
+      `)
+      .eq('slug', slug)
+      .eq('is_active', true)
+      .single(),
     supabase
       .from('customers')
-      .select('id')
-      .eq('business_id', business.id)
+      .select('id, businesses!inner(slug)')
+      .eq('businesses.slug', slug)
       .eq('user_id', user.id)
       .maybeSingle(),
   ])
+
+  if (!business) notFound()
+
+  const { data: effectivePlan } = await supabase.rpc('business_effective_plan', { bid: business.id })
 
   if (effectivePlan === 'expired') {
     return (
@@ -114,10 +118,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
             {business.name}
           </Link>
           <div className="flex items-center gap-1.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900">
-              <Scissors className="h-3.5 w-3.5 text-white" />
-            </div>
-            <span className="text-sm font-bold text-zinc-900">Tiqo</span>
+            <Logo size="sm" />
           </div>
         </div>
       </nav>
@@ -130,8 +131,11 @@ export default async function BookingPage({ params, searchParams }: Props) {
           initialServiceId={serviceId}
           customerId={customerId ?? ''}
           depositAmount={depositAmount}
+          businessHours={business.business_hours ?? []}
         />
       </div>
+
+      <PoweredByTiqo source="reserva" slug={slug} />
     </div>
   )
 }

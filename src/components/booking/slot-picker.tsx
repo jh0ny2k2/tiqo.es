@@ -20,6 +20,10 @@ interface Props {
   serviceId: string
   durationMinutes: number
   employeeHours: EmployeeHour[]
+  businessHours?: { day_of_week: number; is_closed: boolean }[]
+  /** When moving an existing appointment: its own slot counts as free. */
+  rescheduleAppointmentId?: string
+  title?: string
   onSelectSlot: (date: Date, slotTime: string) => void
 }
 
@@ -27,7 +31,7 @@ function generateDays(from: Date, count: number): Date[] {
   return Array.from({ length: count }, (_, i) => addDays(from, i))
 }
 
-export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHours, onSelectSlot }: Props) {
+export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHours, businessHours = [], rescheduleAppointmentId, title = 'Elige fecha y hora', onSelectSlot }: Props) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [weekStart, setWeekStart] = useState<Date>(startOfDay(new Date(), { in: inAppTz }))
   const [slots, setSlots] = useState<string[]>([])
@@ -39,10 +43,13 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
   const isWorkDay = useCallback(
     (date: Date) => {
       const dow = date.getDay()
-      const hour = employeeHours.find((h) => h.day_of_week === dow)
-      return !hour?.is_day_off
+      // Own schedule wins; otherwise the employee follows the business hours.
+      const own = employeeHours.find((h) => h.day_of_week === dow)
+      if (own) return !own.is_day_off
+      const biz = businessHours.find((h) => h.day_of_week === dow)
+      return businessHours.length === 0 || (biz ? !biz.is_closed : false)
     },
-    [employeeHours]
+    [employeeHours, businessHours]
   )
 
   const fetchSlots = useCallback(
@@ -55,11 +62,13 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
         const supabase = createClient()
         const dateStr = format(date, 'yyyy-MM-dd')
 
-        const { data, error: rpcError } = await supabase.rpc('get_available_slots', {
-          p_employee_id: employeeId,
-          p_service_id: serviceId,
-          p_date: dateStr,
-        })
+        const { data, error: rpcError } = rescheduleAppointmentId
+          ? await supabase.rpc('get_reschedule_slots', { p_appointment_id: rescheduleAppointmentId, p_date: dateStr })
+          : await supabase.rpc('get_available_slots', {
+              p_employee_id: employeeId,
+              p_service_id: serviceId,
+              p_date: dateStr,
+            })
 
         if (rpcError) throw rpcError
 
@@ -70,7 +79,7 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
         setLoading(false)
       }
     },
-    [employeeId, serviceId]
+    [employeeId, serviceId, rescheduleAppointmentId]
   )
 
   useEffect(() => {
@@ -79,7 +88,7 @@ export function SlotPicker({ employeeId, serviceId, durationMinutes, employeeHou
 
   return (
     <div>
-      <h2 className="mb-4 text-xl font-bold text-zinc-900">Elige fecha y hora</h2>
+      <h2 className="mb-4 text-xl font-bold text-zinc-900">{title}</h2>
 
       {/* Week navigation */}
       <div className="mb-4 flex items-center justify-between">

@@ -3,13 +3,13 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/admin'
 import { appUrl, getStripe, isStripeConfigured } from '@/lib/stripe'
-import { sendBookingConfirmation } from '@/lib/booking-emails'
+import { sendBookingConfirmation, sendNewBookingToBusiness } from '@/lib/booking-emails'
 
 export async function sendMyBookingConfirmation(appointmentId: string): Promise<void> {
   const supabase = await createClient()
   // RLS: only returns the row if it belongs to the signed-in customer.
   const { data } = await supabase.from('appointments').select('id').eq('id', appointmentId).maybeSingle()
-  if (data) await sendBookingConfirmation(appointmentId)
+  if (data) await Promise.all([sendBookingConfirmation(appointmentId), sendNewBookingToBusiness(appointmentId)])
 }
 
 interface DepositApt {

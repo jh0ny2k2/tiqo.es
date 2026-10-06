@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Calendar, CalendarCheck, BarChart3,
   Scissors, Users, UserRound, Settings, CreditCard, KeyRound,
-  ExternalLink, Zap, Check, Plus, Menu, X, LifeBuoy,
+  ExternalLink, Zap, Check, Plus, Menu, X, LifeBuoy, CalendarOff, Star, Gift, Monitor,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PLANS, type PlanState } from '@/lib/plans'
@@ -43,7 +43,10 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/dashboard/services',  label: 'Servicios', icon: Scissors,  ownerOnly: true },
       { href: '/dashboard/employees', label: 'Empleados', icon: UserRound, ownerOnly: true },
+      { href: '/dashboard/ausencias', label: 'Ausencias', icon: CalendarOff, ownerOnly: true },
+      { href: '/dashboard/pantalla',  label: 'Pantalla del local', icon: Monitor, ownerOnly: true },
       { href: '/dashboard/customers', label: 'Clientes',  icon: Users,     ownerOnly: true },
+      { href: '/dashboard/resenas',   label: 'Reseñas',   icon: Star,      ownerOnly: true },
     ],
   },
   {
@@ -51,6 +54,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/dashboard/settings', label: 'Configuración',     icon: Settings,   ownerOnly: true },
       { href: '/dashboard/billing',  label: 'Plan y facturación', icon: CreditCard, ownerOnly: true },
+      { href: '/dashboard/invitar',  label: 'Invita y gana', icon: Gift,  ownerOnly: true },
       { href: '/dashboard/api',      label: 'API',               icon: KeyRound,   ownerOnly: true },
       { href: '/ayuda',              label: 'Ayuda',             icon: LifeBuoy },
     ],

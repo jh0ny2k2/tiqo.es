@@ -2,16 +2,19 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Scissors, Search, CalendarDays, LogOut, ChevronDown } from 'lucide-react'
+import { Search, CalendarDays, LogOut, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import { Logo } from '@/components/brand/logo'
 
 interface CustomerNavProps {
   userName?: string | null
+  /** False on public pages for visitors without an account (default: signed in). */
+  loggedIn?: boolean
 }
 
-export function CustomerNav({ userName }: CustomerNavProps) {
+export function CustomerNav({ userName, loggedIn = true }: CustomerNavProps) {
   const pathname  = usePathname()
   const router    = useRouter()
   const [open, setOpen] = useState(false)
@@ -37,10 +40,7 @@ export function CustomerNav({ userName }: CustomerNavProps) {
 
         {/* Logo */}
         <Link href="/explorar" className="flex items-center gap-2 mr-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-900">
-            <Scissors className="h-3.5 w-3.5 text-white" />
-          </div>
-          <span className="text-base font-bold text-zinc-900">Tiqo</span>
+          <Logo size="sm" />
         </Link>
 
         {/* Tabs — centered */}
@@ -67,7 +67,18 @@ export function CustomerNav({ userName }: CustomerNavProps) {
           </div>
         </div>
 
-        {/* User menu */}
+        {/* Visitors: sign in / sign up (only needed to book) */}
+        {!loggedIn ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link href={`/auth/login?redirectTo=${encodeURIComponent(pathname)}`} className="rounded-xl px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100">
+              Entrar
+            </Link>
+            <Link href={`/auth/register?redirectTo=${encodeURIComponent(pathname)}`} className="hidden rounded-xl bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-zinc-700 sm:block">
+              Crear cuenta
+            </Link>
+          </div>
+        ) : (
+        /* User menu */
         <div className="relative">
           <button
             onClick={() => setOpen((o) => !o)}
@@ -102,6 +113,7 @@ export function CustomerNav({ userName }: CustomerNavProps) {
             </>
           )}
         </div>
+        )}
       </div>
     </nav>
   )

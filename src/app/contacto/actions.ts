@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { LEGAL } from '@/lib/legal'
 import { isEmailConfigured, sendEmail, simpleEmailHtml } from '@/lib/notifications'
 import { verifyTurnstile } from '@/lib/turnstile'
+import { clientIp, rateLimit } from '@/lib/rate-limit'
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Escribe tu nombre').max(100),
@@ -54,9 +55,13 @@ export async function sendContactMessage(_prev: ContactState | null, formData: F
     return { ok: true, message: '¡Gracias! Te responderemos lo antes posible.' }
   }
 
-  const h = await headers()
-  const ip = h.get('x-nf-client-connection-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null
-  if (!(await verifyTurnstile(d.captchaToken, ip))) {
+  const ip = clientIp(await headers())
+  const limit = await rateLimit([{ bucket: `contact:${ip}`, limit: 5, window: 3600 }])
+  if (!limit.allowed) {
+    return { ok: false, message: `Has enviado varios mensajes seguidos. Espera un rato o escríbenos a ${LEGAL.email}.`, values }
+  }
+
+  if (!(await verifyTurnstile(d.captchaToken, ip === 'unknown' ? null : ip))) {
     return { ok: false, message: 'No hemos podido verificar que no eres un robot. Inténtalo de nuevo.', values }
   }
 

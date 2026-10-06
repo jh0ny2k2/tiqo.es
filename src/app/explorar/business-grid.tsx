@@ -125,6 +125,8 @@ function BusinessCard({ biz }: { biz: Business }) {
           <img
             src={biz.cover_url}
             alt={biz.name}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
@@ -175,6 +177,8 @@ function BusinessCard({ biz }: { biz: Business }) {
             <img
               src={biz.logo_url}
               alt={biz.name}
+              loading="lazy"
+              decoding="async"
               className="h-14 w-14 rounded-2xl border-[3px] border-white shadow-md object-cover"
             />
           ) : (

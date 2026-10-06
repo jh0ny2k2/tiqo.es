@@ -12,7 +12,7 @@ import { startDepositCheckout, sendMyBookingConfirmation } from '@/app/negocio/[
 import type { Service, Employee } from '@/types/database'
 
 interface EmployeeWithDetails extends Employee {
-  employee_services: { service_id: string }[]
+  employee_services: { service_id: string; duration_minutes?: number | null }[]
   employee_hours: {
     day_of_week: number
     start_time: string
@@ -35,9 +35,16 @@ interface Props {
   initialServiceId?: string
   customerId: string
   depositAmount?: number
+  /** Only used to grey out the days the business is closed. */
+  businessHours?: { day_of_week: number; is_closed: boolean }[]
 }
 
 type Step = 'service' | 'employee' | 'datetime' | 'confirm' | 'success'
+
+/** How long this service takes with this professional (they can set their own time). */
+function durationWith(employee: EmployeeWithDetails | null, service: Service): number {
+  return employee?.employee_services.find((es) => es.service_id === service.id)?.duration_minutes ?? service.duration_minutes
+}
 
 interface BookingState {
   service: Service | null
@@ -56,7 +63,7 @@ const stepLabels: Record<Step, string> = {
   success: 'Listo',
 }
 
-export function BookingFlow({ business, services, employees, initialServiceId, customerId, depositAmount = 0 }: Props) {
+export function BookingFlow({ business, services, employees, initialServiceId, customerId, depositAmount = 0, businessHours = [] }: Props) {
   const [step, setStep] = useState<Step>(initialServiceId ? 'employee' : 'service')
   const [booking, setBooking] = useState<BookingState>({
     service: services.find((s) => s.id === initialServiceId) ?? null,
@@ -110,7 +117,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
       const supabase = createClient()
 
       const startTime = new Date(booking.slotTime)
-      const endTime = new Date(startTime.getTime() + booking.service.duration_minutes * 60000)
+      const endTime = new Date(startTime.getTime() + durationWith(booking.employee, booking.service) * 60000)
 
       const { data, error: rpcError } = await supabase.rpc('create_appointment_safely', {
         p_business_id: business.id,
@@ -126,6 +133,8 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
         console.error('RPC error:', rpcError)
         if (rpcError.message.includes('SLOT_TAKEN')) {
           setError('Este horario ya no está disponible. Por favor, elige otro.')
+        } else if (rpcError.message.includes('TOO_MANY')) {
+          setError(rpcError.message.replace(/^.*TOO_MANY:\s*/, ''))
         } else if (rpcError.message.includes('BUSINESS_INACTIVE')) {
           setError('Este negocio no acepta reservas online ahora mismo.')
         } else {
@@ -162,7 +171,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
       <BookingConfirmation
         businessName={business.name}
         businessSlug={business.slug}
-        service={booking.service}
+        service={{ ...booking.service, duration_minutes: durationWith(booking.employee, booking.service) }}
         employee={booking.employee}
         startTime={new Date(booking.slotTime)}
         appointmentId={createdAppointment}
@@ -271,6 +280,11 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
                   {emp.bio && (
                     <p className="mt-0.5 text-sm text-zinc-500 line-clamp-2">{emp.bio}</p>
                   )}
+                  {durationWith(emp, booking.service!) !== booking.service!.duration_minutes && (
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs text-zinc-500">
+                      <Clock className="h-3 w-3" /> Con {emp.name.split(' ')[0]}: {formatDuration(durationWith(emp, booking.service!))}
+                    </p>
+                  )}
                 </div>
                 <ChevronRight className="h-4 w-4 text-zinc-300 group-hover:text-zinc-600 transition-colors" />
               </button>
@@ -294,7 +308,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
               <div>
                 <p className="font-semibold text-zinc-900">{booking.employee.name}</p>
                 <p className="text-sm text-zinc-500">
-                  {booking.service.name} · {formatDuration(booking.service.duration_minutes)}
+                  {booking.service.name} · {formatDuration(durationWith(booking.employee, booking.service))}
                 </p>
               </div>
             </div>
@@ -303,8 +317,9 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
           <SlotPicker
             employeeId={booking.employee.id}
             serviceId={booking.service.id}
-            durationMinutes={booking.service.duration_minutes}
+            durationMinutes={durationWith(booking.employee, booking.service)}
             employeeHours={booking.employee.employee_hours}
+            businessHours={businessHours}
             onSelectSlot={selectSlot}
           />
         </div>
@@ -340,7 +355,7 @@ export function BookingFlow({ business, services, employees, initialServiceId, c
               </div>
               <div className="flex items-center justify-between py-3 border-b border-zinc-50">
                 <span className="text-sm text-zinc-500">Duración</span>
-                <span className="font-medium text-zinc-900">{formatDuration(booking.service.duration_minutes)}</span>
+                <span className="font-medium text-zinc-900">{formatDuration(durationWith(booking.employee, booking.service))}</span>
               </div>
               <div className="flex items-center justify-between py-3">
                 <span className="text-sm font-semibold text-zinc-900">Total</span>

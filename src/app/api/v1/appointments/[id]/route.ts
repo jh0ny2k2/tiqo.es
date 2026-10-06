@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { NextRequest } from 'next/server'
-import { apiError, authenticateApiRequest } from '@/lib/api-keys'
+import { authenticateApiRequest } from '@/lib/api-keys'
 import { releaseDeposit } from '@/lib/deposits'
 import { sendCancellationToCustomer } from '@/lib/booking-emails'
 
@@ -19,8 +19,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<'/api/v1/appoi
     .eq('business_id', auth.businessId)
     .maybeSingle()
 
-  if (!data) return apiError(404, 'Cita no encontrada')
-  return Response.json({ data })
+  if (!data) return auth.error(404, 'Cita no encontrada')
+  return auth.json({ data })
 }
 
 const patchSchema = z.object({
@@ -37,11 +37,11 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/v1/app
   try {
     body = await request.json()
   } catch {
-    return apiError(400, 'El cuerpo debe ser JSON')
+    return auth.error(400, 'El cuerpo debe ser JSON')
   }
   const parsed = patchSchema.safeParse(body)
   if (!parsed.success) {
-    return Response.json({ error: 'Datos no válidos', details: parsed.error.issues }, { status: 422 })
+    return auth.json({ error: 'Datos no válidos', details: parsed.error.issues }, { status: 422 })
   }
 
   const { data: before } = await auth.admin
@@ -50,14 +50,14 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/v1/app
     .eq('id', id)
     .eq('business_id', auth.businessId)
     .maybeSingle()
-  if (!before) return apiError(404, 'Cita no encontrada')
+  if (!before) return auth.error(404, 'Cita no encontrada')
 
   const { error } = await auth.admin
     .from('appointments')
     .update(parsed.data)
     .eq('id', id)
     .eq('business_id', auth.businessId)
-  if (error) return apiError(500, 'No se pudo actualizar la cita')
+  if (error) return auth.error(500, 'No se pudo actualizar la cita')
 
   // Same as cancelling from the dashboard: full deposit refund + customer email.
   if (parsed.data.status === 'cancelled' && ['pending', 'confirmed'].includes(before.status)) {
@@ -66,5 +66,5 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/v1/app
   }
 
   const { data } = await auth.admin.from('appointments').select(SELECT).eq('id', id).single()
-  return Response.json({ data })
+  return auth.json({ data })
 }

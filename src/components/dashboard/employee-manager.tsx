@@ -23,14 +23,14 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 interface EmployeeWithServices extends Employee {
-  employee_services?: { service_id: string }[]
+  employee_services?: { service_id: string; duration_minutes?: number | null }[]
 }
 
 interface Props {
   businessId: string
   mode: 'create' | 'edit'
   employee?: EmployeeWithServices
-  availableServices: { id: string; name: string }[]
+  availableServices: { id: string; name: string; duration_minutes: number }[]
   trigger: React.ReactNode
 }
 
@@ -41,6 +41,10 @@ export function EmployeeManager({ businessId, mode, employee, availableServices,
   const [formError, setFormError] = useState<string | null>(null)
   const [selectedServices, setSelectedServices] = useState<Set<string>>(
     new Set(employee?.employee_services?.map((es) => es.service_id) ?? [])
+  )
+  // Own duration per service ('' = same as the service).
+  const [durations, setDurations] = useState<Record<string, string>>(() =>
+    Object.fromEntries((employee?.employee_services ?? []).filter((es) => es.duration_minutes).map((es) => [es.service_id, String(es.duration_minutes)]))
   )
 
   const {
@@ -106,10 +110,15 @@ export function EmployeeManager({ businessId, mode, employee, availableServices,
       await supabase.from('employee_services').delete().eq('employee_id', employeeId)
       if (selectedServices.size > 0) {
         await supabase.from('employee_services').insert(
-          Array.from(selectedServices).map((serviceId) => ({
-            employee_id: employeeId!,
-            service_id: serviceId,
-          }))
+          Array.from(selectedServices).map((serviceId) => {
+            const own = parseInt(durations[serviceId] ?? '', 10)
+            const base = availableServices.find((x) => x.id === serviceId)?.duration_minutes
+            return {
+              employee_id: employeeId!,
+              service_id: serviceId,
+              duration_minutes: own >= 5 && own <= 480 && own !== base ? own : null,
+            }
+          })
         )
       }
     }
@@ -180,6 +189,34 @@ export function EmployeeManager({ businessId, mode, employee, availableServices,
                   )
                 })}
               </div>
+
+              {selectedServices.size > 0 && (
+                <div className="mt-3 rounded-xl border border-zinc-100 bg-zinc-50/60 p-3">
+                  <p className="mb-2 text-xs font-medium text-zinc-600">
+                    ¿Cuánto tarda? <span className="font-normal text-zinc-500">Déjalo vacío si es lo normal del servicio.</span>
+                  </p>
+                  <div className="space-y-1.5">
+                    {availableServices.filter((svc) => selectedServices.has(svc.id)).map((svc) => (
+                      <label key={svc.id} className="flex items-center gap-2 text-sm">
+                        <span className="min-w-0 flex-1 truncate text-zinc-700">{svc.name}</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={5}
+                          max={480}
+                          step={5}
+                          value={durations[svc.id] ?? ''}
+                          placeholder={String(svc.duration_minutes)}
+                          onChange={(e) => setDurations((d) => ({ ...d, [svc.id]: e.target.value }))}
+                          aria-label={`Duración de ${svc.name}`}
+                          className="w-20 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-right text-sm focus:border-zinc-400 focus:outline-none"
+                        />
+                        <span className="w-7 text-xs text-zinc-500">min</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

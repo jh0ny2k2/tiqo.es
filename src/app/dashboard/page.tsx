@@ -9,12 +9,75 @@ import { Avatar } from '@/components/ui/avatar'
 import { formatPrice, formatTime, formatDuration, inAppTz } from '@/lib/utils'
 import type { AppointmentStatus } from '@/types/database'
 import Link from 'next/link'
+import { PushPrompt } from '@/components/dashboard/push-prompt'
+import { OnboardingChecklist, type OnboardingStep } from '@/components/dashboard/onboarding-checklist'
 
 interface AptRow {
   id: string; start_time: string; end_time: string; status: string; price: number; notes: string | null
   employees: { name: string; avatar_url: string | null } | null
   services: { name: string; duration_minutes: number } | null
   customers: { name: string; phone: string | null } | null
+}
+
+interface OnboardingBiz {
+  slug: string
+  logo_url: string | null
+  cover_url: string | null
+  onboarding: Record<string, string> | null
+}
+
+/** "Primeros pasos" for owners; null once done or dismissed. */
+async function loadOnboarding(supabase: Awaited<ReturnType<typeof createClient>>, businessId: string) {
+  const { data: biz } = await supabase
+    .from('businesses')
+    .select('slug, logo_url, cover_url, onboarding')
+    .eq('id', businessId)
+    .single<OnboardingBiz>()
+  if (!biz || biz.onboarding?.dismissed) return null
+
+  const [{ count: services }, { data: team }, { count: bookings }] = await Promise.all([
+    supabase.from('services').select('id', { count: 'exact', head: true }).eq('business_id', businessId).eq('is_active', true),
+    supabase.from('employees').select('id, employee_services(service_id)').eq('business_id', businessId).eq('is_active', true),
+    supabase.from('appointments').select('id', { count: 'exact', head: true }).eq('business_id', businessId),
+  ])
+  const flags = biz.onboarding ?? {}
+  const hasTeam = (team ?? []).some((e) => (e.employee_services as unknown[] | null)?.length)
+
+  const steps: OnboardingStep[] = [
+    {
+      key: 'photos', title: 'Pon tu logo y una foto del local', done: Boolean(biz.logo_url || biz.cover_url),
+      text: 'Es lo primero que ven tus clientes. Una buena foto da confianza para reservar.',
+      href: '/dashboard/settings', cta: 'Subir fotos',
+    },
+    {
+      key: 'hours', title: 'Revisa tu horario', done: Boolean(flags.hours), flag: 'hours',
+      text: 'Hemos puesto de lunes a viernes de 9:00 a 19:00 y sábados por la mañana. Ajústalo a tu horario real.',
+      href: '/dashboard/settings', cta: 'Revisar horario',
+    },
+    {
+      key: 'services', title: 'Añade tus servicios', done: (services ?? 0) > 0,
+      text: 'Corte, barba, tinte… con su precio y lo que duran. Es lo que tus clientes eligen al reservar.',
+      href: '/dashboard/services', cta: 'Añadir servicios',
+    },
+    {
+      key: 'team', title: 'Añade quién atiende', done: hasTeam,
+      text: 'Aunque trabajes solo, añádete a ti mismo y marca los servicios que haces.',
+      href: '/dashboard/employees', cta: 'Añadir profesional',
+    },
+    {
+      key: 'test', title: 'Haz una reserva de prueba', done: (bookings ?? 0) > 0,
+      text: 'Reserva como si fueras un cliente para ver cómo funciona. Luego puedes cancelarla.',
+      href: `/negocio/${biz.slug}`, cta: 'Ir a mi página',
+    },
+    {
+      key: 'share', title: 'Comparte tu enlace', done: Boolean(flags.shared),
+      text: 'Ponlo en tu Instagram, Google y WhatsApp. Desde tu página también puedes descargar un QR para el local.',
+    },
+  ]
+  if (steps.every((st) => st.done)) return null
+
+  const publicUrl = `${(process.env.NEXT_PUBLIC_APP_URL ?? 'https://tiqo.es').replace(/\/$/, '')}/negocio/${biz.slug}`
+  return { steps, publicUrl }
 }
 
 function greeting(hour: number) {
@@ -32,6 +95,8 @@ export default async function DashboardHome() {
   const todayEnd   = formatISO(endOfDay(now, { in: inAppTz }))
   const weekStart  = formatISO(startOfWeek(now, { locale: es, in: inAppTz }))
   const weekEnd    = formatISO(endOfWeek(now, { locale: es, in: inAppTz }))
+
+  const onboardingPromise = isStaff ? Promise.resolve(null) : loadOnboarding(supabase, businessId)
 
   const [todayRes, weekRes, nextRes, completedTodayRes, todayFullRes] = await Promise.all([
     supabase.from('appointments').select('id, status, price').eq('business_id', businessId)
@@ -100,6 +165,7 @@ export default async function DashboardHome() {
   ]
 
   const name = (user.user_metadata?.full_name as string)?.split(' ')[0] ?? 'ahí'
+  const onboarding = await onboardingPromise
 
   return (
     <div className="space-y-6 pb-24 lg:pb-6">
@@ -122,6 +188,9 @@ export default async function DashboardHome() {
           <span className="hidden sm:inline">Nueva cita</span>
         </Link>
       </div>
+
+      {onboarding && <OnboardingChecklist steps={onboarding.steps} publicUrl={onboarding.publicUrl} />}
+      <PushPrompt />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

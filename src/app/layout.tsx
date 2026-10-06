@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist } from 'next/font/google'
 import './globals.css'
 import { AnalyticsConsent } from '@/components/analytics-consent'
@@ -34,6 +34,12 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   robots: { index: true, follow: true },
+  // Installed on the home screen (iOS reads these instead of the manifest).
+  appleWebApp: { capable: true, title: 'Tiqo', statusBarStyle: 'default' },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#18181b',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Cookie } from 'lucide-react'
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID
@@ -46,6 +47,8 @@ function loadAnalytics() {
  */
 export function AnalyticsConsent() {
   const [open, setOpen] = useState(false)
+  // The counter tablet screen shows no banner (nobody there to answer it).
+  const onScreen = usePathname()?.startsWith('/pantalla/') ?? false
 
   useEffect(() => {
     if (!GA_ID) return
@@ -69,7 +72,7 @@ export function AnalyticsConsent() {
     else if (document.getElementById('ga4-script')) window.location.reload()
   }
 
-  if (!GA_ID || !open) return null
+  if (!GA_ID || !open || onScreen) return null
 
   return (
     <div

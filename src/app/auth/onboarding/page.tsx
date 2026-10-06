@@ -10,7 +10,9 @@ import { slugify } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/input'
-import { Scissors, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { Logo } from '@/components/brand/logo'
+import { claimReferral } from './actions'
 
 const schema = z.object({
   businessName: z.string().min(2, 'Mínimo 2 caracteres').max(80, 'Máximo 80 caracteres'),
@@ -75,6 +77,8 @@ export default function OnboardingPage() {
       return
     }
 
+    // Invited by another business? Adds the extra trial month (never blocks onboarding).
+    await claimReferral().catch(() => false)
     router.push('/dashboard')
   }
 
@@ -83,10 +87,7 @@ export default function OnboardingPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 mb-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900">
-              <Scissors className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-xl font-bold text-zinc-900">Tiqo</span>
+            <Logo size="md" />
           </div>
           <h1 className="text-2xl font-bold text-zinc-900">Configura tu negocio</h1>
           <p className="mt-1.5 text-sm text-zinc-500">

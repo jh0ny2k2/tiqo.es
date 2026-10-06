@@ -10,6 +10,6 @@ export async function GET(request: Request) {
     .eq('business_id', auth.businessId)
     .order('name')
 
-  if (error) return Response.json({ error: error.message }, { status: 500 })
-  return Response.json({ data })
+  if (error) return auth.json({ error: error.message }, { status: 500 })
+  return auth.json({ data })
 }

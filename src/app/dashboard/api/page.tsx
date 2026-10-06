@@ -4,6 +4,7 @@ import { hasFeature } from '@/lib/plans'
 import { appUrl } from '@/lib/stripe'
 import { UpgradeCard } from '@/components/dashboard/upgrade-card'
 import { ApiKeysManager } from '@/components/dashboard/api-keys-manager'
+import { API_LIMITS } from '@/lib/api-keys'
 
 interface KeyRow {
   id: string
@@ -69,6 +70,13 @@ export default async function ApiPage() {
           Envía la clave en la cabecera <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">Authorization: Bearer tq_live_…</code>.
           Las respuestas son JSON con la forma <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">{'{ data }'}</code> o <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">{'{ error }'}</code>.
           Los precios van en céntimos.
+        </p>
+        <p className="mt-2 text-sm text-zinc-500">
+          <span className="font-medium text-zinc-700">Límites:</span> {API_LIMITS.perMinute} peticiones por minuto y{' '}
+          {API_LIMITS.perHour.toLocaleString('es-ES')} por hora por clave. Si te pasas recibirás un{' '}
+          <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">429</code> con la cabecera{' '}
+          <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">Retry-After</code> (segundos que esperar). Cada respuesta
+          incluye <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">RateLimit-Remaining</code> con las que te quedan.
         </p>
 
         <div className="mt-4 divide-y divide-zinc-50 rounded-xl border border-zinc-100">

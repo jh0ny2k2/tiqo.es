@@ -90,6 +90,14 @@ export default function CookiesPage() {
         </Section>
       )}
 
+      <Section title="Mapas de Google (solo si los abres)">
+        <p>
+          En la página de cada negocio, el mapa no se carga hasta que pulsas “Ver mapa”. En ese momento Google Maps (Google
+          Ireland Limited) puede instalar sus propias cookies para mostrarlo. Si no pulsas el botón, no se carga nada de Google.
+          El botón “Cómo llegar” solo abre Google Maps en otra pestaña.
+        </p>
+      </Section>
+
       <Section title="2. Base legal">
         <p>
           Las cookies técnicas están exceptuadas del deber de consentimiento según el artículo 22.2 de la LSSI-CE, porque son

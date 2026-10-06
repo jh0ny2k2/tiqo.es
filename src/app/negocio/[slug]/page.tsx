@@ -1,13 +1,16 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { PoweredByTiqo } from '@/components/powered-by-tiqo'
+import { BusinessMap } from '@/components/business-map'
 import { cache } from 'react'
 import { createPublicClient } from '@/lib/supabase/public'
-import { MapPin, Phone, Mail, Clock, Star, ChevronRight, Scissors } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock, Star, ChevronRight, Scissors, Award } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ShareButton } from '@/components/share-button'
 import { Avatar } from '@/components/ui/avatar'
 import { formatPrice, formatDuration, getDayName } from '@/lib/utils'
 import type { Metadata } from 'next'
+import { Logo } from '@/components/brand/logo'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -62,15 +65,16 @@ export default async function BusinessPublicPage({ params }: Props) {
 
   if (!business) notFound()
 
-  const [{ data: reviews }, { data: effectivePlan }] = await Promise.all([
+  const [{ data: reviews }, { data: effectivePlan }, { data: ratingRows }] = await Promise.all([
     supabase
       .from('reviews')
-      .select('rating, comment, created_at, customers(name)')
+      .select('rating, comment, created_at, author_name')
       .eq('business_id', business.id)
       .eq('is_public', true)
       .order('created_at', { ascending: false })
       .limit(6),
     supabase.rpc('business_effective_plan', { bid: business.id }),
+    supabase.rpc('business_rating', { bid: business.id }),
   ])
 
   const publicUrl = `${(process.env.NEXT_PUBLIC_APP_URL ?? 'https://tiqo.es').replace(/\/$/, '')}/negocio/${slug}`
@@ -79,9 +83,44 @@ export default async function BusinessPublicPage({ params }: Props) {
     (effectivePlan === 'pro' || effectivePlan === 'business') && business.brand_color ? business.brand_color : null
   const brandStyle = brandColor ? { backgroundColor: brandColor, borderColor: brandColor } : undefined
 
-  const avgRating = reviews?.length
-    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+  // Average over all public reviews; the list below only shows the latest ones.
+  const rating = (ratingRows as { avg_rating: number | null; review_count: number }[] | null)?.[0]
+  const reviewCount = rating?.review_count ?? 0
+  const avgRating = reviewCount > 0 && rating?.avg_rating != null
+    ? Number(rating.avg_rating).toFixed(1).replace('.', ',')
     : null
+
+  // Structured data (schema.org) so Google can show stars, hours and address.
+  const DAY_SCHEMA = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'HairSalon',
+    name: business.name,
+    url: publicUrl,
+    ...(business.description ? { description: business.description } : {}),
+    ...(business.logo_url || business.cover_url ? { image: business.cover_url ?? business.logo_url } : {}),
+    ...(business.phone ? { telephone: business.phone } : {}),
+    ...(business.address || business.city ? {
+      address: {
+        '@type': 'PostalAddress',
+        ...(business.address ? { streetAddress: business.address } : {}),
+        ...(business.city ? { addressLocality: business.city } : {}),
+        addressCountry: business.country || 'ES',
+      },
+    } : {}),
+    openingHoursSpecification: (business.business_hours ?? [])
+      .filter((h: { is_closed: boolean }) => !h.is_closed)
+      .map((h: { day_of_week: number; open_time: string; close_time: string }) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: DAY_SCHEMA[h.day_of_week],
+        opens: h.open_time.slice(0, 5),
+        closes: h.close_time.slice(0, 5),
+      })),
+    ...(reviewCount > 0 && rating?.avg_rating != null ? {
+      aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(rating.avg_rating), reviewCount, bestRating: 5, worstRating: 1 },
+    } : {}),
+    potentialAction: { '@type': 'ReserveAction', target: `${publicUrl}/reservar` },
+  }
 
   const sortedHours = [...(business.business_hours ?? [])].sort(
     (a, b) => a.day_of_week - b.day_of_week
@@ -92,14 +131,12 @@ export default async function BusinessPublicPage({ params }: Props) {
 
   return (
     <div className="min-h-dvh bg-zinc-50">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       {/* Top nav */}
       <nav className="sticky top-0 z-40 border-b border-zinc-100 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-1.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900">
-              <Scissors className="h-3.5 w-3.5 text-white" />
-            </div>
-            <span className="text-base font-bold text-zinc-900">Tiqo</span>
+            <Logo size="sm" />
           </Link>
           <Link href={`/negocio/${slug}/reservar`}>
             <Button size="sm" variant="outline">Reservar cita</Button>
@@ -163,7 +200,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                   <div className="flex items-center gap-1">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                     <span className="text-sm font-semibold text-zinc-700">{avgRating}</span>
-                    <span className="text-sm text-zinc-500">({reviews?.length} reseñas)</span>
+                    <span className="text-sm text-zinc-500">({reviewCount} reseña{reviewCount !== 1 ? 's' : ''})</span>
                   </div>
                 )}
                 {business.city && (
@@ -259,7 +296,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                         <Star
                           key={star}
                           className={`h-4 w-4 ${
-                            star <= parseFloat(avgRating)
+                            star <= Math.round(Number(rating?.avg_rating))
                               ? 'fill-amber-400 text-amber-400'
                               : 'text-zinc-200'
                           }`}
@@ -275,9 +312,7 @@ export default async function BusinessPublicPage({ params }: Props) {
                   <div key={i} className="rounded-xl bg-zinc-50 p-3.5">
                     <div className="mb-1.5 flex items-center justify-between">
                       <span className="text-sm font-medium text-zinc-900">
-                        {Array.isArray(review.customers)
-                          ? (review.customers[0] as { name: string })?.name ?? 'Cliente'
-                          : (review.customers as { name: string } | null)?.name ?? 'Cliente'}
+                        {review.author_name ?? 'Cliente'}
                       </span>
                       <div className="flex">
                         {[1, 2, 3, 4, 5].map((star) => (
@@ -307,9 +342,12 @@ export default async function BusinessPublicPage({ params }: Props) {
             <h3 className="mb-4 font-semibold text-zinc-900">Información</h3>
             <div className="space-y-3 text-sm">
               {business.address && (
-                <div className="flex items-start gap-2.5 text-zinc-600">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
-                  <span>{business.address}{business.city && `, ${business.city}`}</span>
+                <div className="space-y-3">
+                  <div className="flex items-start gap-2.5 text-zinc-600">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
+                    <span>{business.address}{business.city && `, ${business.city}`}</span>
+                  </div>
+                  <BusinessMap name={business.name} address={[business.address, business.city].filter(Boolean).join(', ')} />
                 </div>
               )}
               {business.phone && (
@@ -348,6 +386,21 @@ export default async function BusinessPublicPage({ params }: Props) {
             </div>
           )}
 
+          {/* Loyalty program */}
+          {business.loyalty_enabled && (
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-zinc-950">
+                <Award className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="font-semibold text-zinc-900">Programa de puntos</p>
+                <p className="mt-0.5 text-sm text-zinc-700">
+                  Cada {business.loyalty_visits} visitas: <b>{business.loyalty_reward}</b>. Se cuentan solas al reservar con tu cuenta.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* CTA sticky */}
           <div className="sticky top-20 rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
             <p className="mb-3 text-sm text-zinc-500">Reserva tu cita online en menos de 60 segundos</p>
@@ -359,6 +412,8 @@ export default async function BusinessPublicPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      <PoweredByTiqo source="negocio" slug={slug} />
     </div>
   )
 }

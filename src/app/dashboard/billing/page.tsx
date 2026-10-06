@@ -1,14 +1,16 @@
 import { Check, Sparkles, AlertCircle, CheckCircle2, LifeBuoy, CreditCard } from 'lucide-react'
 import { requireOwner } from '@/lib/business'
 import { getBillingSubscription } from '@/lib/billing'
-import { PLANS, formatPlanPrice, hasFeature, type PlanId } from '@/lib/plans'
-import { isStripeConfigured } from '@/lib/stripe'
-import { formatDate } from '@/lib/utils'
+import Link from 'next/link'
+import { PLANS, formatPlanPrice, hasFeature, yearlyMonthlyCents, yearlySavingCents, type PlanId } from '@/lib/plans'
+import { hasYearlyPrices, isStripeConfigured } from '@/lib/stripe'
+import { formatDate, formatPrice } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { startCheckout, openBillingPortal } from './actions'
+import { CancelFlow, ResumeSubscription } from '@/components/dashboard/cancel-flow'
 
 interface Props {
-  searchParams: Promise<{ success?: string; cancelled?: string; error?: string }>
+  searchParams: Promise<{ success?: string; cancelled?: string; error?: string; periodo?: string }>
 }
 
 const ORDER: PlanId[] = ['free', 'pro', 'business']
@@ -31,6 +33,11 @@ export default async function BillingPage({ searchParams }: Props) {
   const stripeReady = isStripeConfigured()
   const isPaying = Boolean(billing?.stripe_subscription_id) && (plan.plan === 'pro' || plan.plan === 'business')
   const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL
+  const yearlyAvailable = hasYearlyPrices()
+  const yearly = yearlyAvailable && params.periodo === 'anual'
+  const payingYearly = isPaying && billing?.billing_interval === 'year'
+  const cancelAt = isPaying ? (billing as { cancel_at?: string | null } | null)?.cancel_at ?? null : null
+  const pausedUntil = isPaying ? (billing as { paused_until?: string | null } | null)?.paused_until ?? null : null
 
   const currentName = plan.expired ? 'Sin plan activo' : PLANS[plan.plan as PlanId].name
 
@@ -82,7 +89,7 @@ export default async function BillingPage({ searchParams }: Props) {
               {plan.isTrial && `Prueba gratuita · quedan ${plan.trialDaysLeft} día${plan.trialDaysLeft !== 1 ? 's' : ''}`}
               {isPaying && plan.status === 'past_due' && 'Hay un pago pendiente. Actualiza tu tarjeta para no perder el acceso.'}
               {isPaying && plan.status !== 'past_due' && billing?.current_period_end &&
-                `Se renueva el ${formatDate(billing.current_period_end, "d 'de' MMMM 'de' yyyy")}`}
+                `${payingYearly ? 'Pago anual · ' : ''}Se renueva el ${formatDate(billing.current_period_end, "d 'de' MMMM 'de' yyyy")}`}
             </p>
           </div>
         </div>
@@ -98,6 +105,50 @@ export default async function BillingPage({ searchParams }: Props) {
           </form>
         )}
       </div>
+
+      {cancelAt && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-100 bg-red-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-zinc-900">Tu suscripción se cancelará el {formatDate(cancelAt, "d 'de' MMMM")}</p>
+            <p className="text-sm text-zinc-600">Hasta entonces todo sigue funcionando. Después tu página dejará de aceptar reservas online.</p>
+          </div>
+          <ResumeSubscription />
+        </div>
+      )}
+      {pausedUntil && !cancelAt && (
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 text-sm text-zinc-600">
+          <span className="font-semibold text-zinc-900">Pago en pausa</span> hasta el {formatDate(pausedUntil, "d 'de' MMMM")}. Todo sigue funcionando y no se te cobra nada hasta entonces.
+        </div>
+      )}
+
+      {/* Monthly payers: nudge to the annual plan */}
+      {isPaying && !payingYearly && !cancelAt && yearlyAvailable && plan.status !== 'past_due' && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-zinc-900">Pásate al pago anual y ahorra {formatPrice(yearlySavingCents(PLANS[plan.plan as 'pro' | 'business']))}</p>
+            <p className="text-sm text-zinc-600">Pagas 10 meses y tienes 12. Se cambia desde “Gestionar suscripción” y se descuenta lo que ya has pagado este mes.</p>
+          </div>
+          <form action={openBillingPortal}>
+            <button type="submit" className="w-full whitespace-nowrap rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700 sm:w-auto">
+              Cambiar a anual
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Monthly / yearly */}
+      {yearlyAvailable && (
+        <div className="flex justify-center">
+          <div className="inline-flex items-center rounded-xl bg-zinc-100 p-1 text-sm font-medium">
+            <Link href="/dashboard/billing" scroll={false} className={cn('rounded-lg px-4 py-1.5', !yearly ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500')}>
+              Mensual
+            </Link>
+            <Link href="/dashboard/billing?periodo=anual" scroll={false} className={cn('flex items-center gap-1.5 rounded-lg px-4 py-1.5', yearly ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500')}>
+              Anual <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">2 meses gratis</span>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Plans */}
       <div className="grid gap-4 lg:grid-cols-3">
@@ -123,9 +174,15 @@ export default async function BillingPage({ searchParams }: Props) {
               <p className={cn('text-sm font-semibold', highlight ? 'text-white' : 'text-zinc-900')}>{p.name}</p>
               <p className={cn('text-xs', highlight ? 'text-zinc-500' : 'text-zinc-500')}>{p.tagline}</p>
               <p className="mt-4 text-4xl font-black tracking-tight">
-                {id === 'free' ? 'Gratis' : `${formatPlanPrice(p.priceCents)}€`}
-                {paid && <span className={cn('text-sm font-normal', highlight ? 'text-zinc-500' : 'text-zinc-500')}> /mes</span>}
+                {id === 'free' ? 'Gratis' : `${formatPlanPrice(yearly ? p.yearlyPriceCents : p.priceCents)}€`}
+                {paid && <span className="text-sm font-normal text-zinc-500">{yearly ? ' /año' : ' /mes'}</span>}
               </p>
+              {paid && yearly && (
+                <p className={cn('mt-1 text-xs font-semibold', highlight ? 'text-emerald-400' : 'text-emerald-600')}>
+                  {formatPrice(yearlyMonthlyCents(p))}/mes · ahorras {formatPrice(yearlySavingCents(p))}
+                </p>
+              )}
+              {paid && <p className="mt-0.5 text-xs text-zinc-500">IVA incluido · factura con tu NIF/CIF</p>}
 
               <ul className="mt-5 flex-1 space-y-2.5">
                 {p.highlights.map((h) => (
@@ -149,7 +206,7 @@ export default async function BillingPage({ searchParams }: Props) {
                     Solo disponible al registrarte
                   </div>
                 ) : (
-                  <form action={isPaying ? openBillingPortal : startCheckout.bind(null, id as 'pro' | 'business')}>
+                  <form action={isPaying ? openBillingPortal : startCheckout.bind(null, id as 'pro' | 'business', yearly ? 'year' : 'month')}>
                     <button
                       type="submit"
                       disabled={!stripeReady}
@@ -158,7 +215,7 @@ export default async function BillingPage({ searchParams }: Props) {
                         highlight ? 'bg-white text-zinc-900 hover:bg-zinc-100' : 'bg-zinc-900 text-white hover:bg-zinc-700'
                       )}
                     >
-                      {isPaying ? `Cambiar a ${p.name}` : `Elegir ${p.name}`}
+                      {isPaying ? `Cambiar a ${p.name}` : `Elegir ${p.name}${yearly ? ' anual' : ''}`}
                     </button>
                   </form>
                 )}
@@ -168,9 +225,10 @@ export default async function BillingPage({ searchParams }: Props) {
         })}
       </div>
 
-      <p className="text-center text-xs text-zinc-500">
-        Sin permanencia: cancela cuando quieras desde “Gestionar suscripción”.
-      </p>
+      <div className="flex flex-col items-center gap-1.5">
+        <p className="text-center text-xs text-zinc-500">Sin permanencia: puedes cancelar cuando quieras.</p>
+        {isPaying && !cancelAt && <CancelFlow periodEnd={billing?.current_period_end ?? null} />}
+      </div>
 
       {/* Priority support */}
       {hasFeature(plan.plan, 'priority_support') && supportEmail && (

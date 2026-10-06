@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { format, parse, addMinutes } from 'date-fns'
 import { createClient } from '@/lib/supabase/client'
 import { Modal } from '@/components/ui/modal'
+import { QuickBlockForm } from './quick-block-form'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatPrice, zonedDateTime } from '@/lib/utils'
@@ -11,7 +12,7 @@ import { sendStaffBookingConfirmation } from '@/app/dashboard/actions'
 import { UserPlus, Search } from 'lucide-react'
 
 interface Service  { id: string; name: string; duration_minutes: number; price: number }
-interface Employee { id: string; name: string; avatar_url: string | null; employee_services: { service_id: string }[] }
+interface Employee { id: string; name: string; avatar_url: string | null; employee_services: { service_id: string; duration_minutes?: number | null }[] }
 interface Customer { id: string; name: string; phone: string | null; email: string | null }
 
 interface Props {
@@ -25,6 +26,8 @@ interface Props {
   prefillDate: string   // yyyy-MM-dd
   prefillTime: string   // HH:mm
   prefillEmployeeId?: string
+  /** Owners can also block time for the whole business. */
+  canBlockBusiness?: boolean
 }
 
 function timeSlots(from = '08:00', to = '21:00', step = 30) {
@@ -43,8 +46,9 @@ const ALL_SLOTS = timeSlots()
 export function NewAppointmentModal({
   open, onClose, onCreated,
   businessId, employees, services, customers,
-  prefillDate, prefillTime, prefillEmployeeId,
+  prefillDate, prefillTime, prefillEmployeeId, canBlockBusiness = false,
 }: Props) {
+  const [tab, setTab] = useState<'cita' | 'bloqueo'>('cita')
   const [employeeId, setEmployeeId]     = useState(prefillEmployeeId ?? '')
   const [serviceId,  setServiceId]      = useState('')
   const [date,       setDate]           = useState(prefillDate)
@@ -67,6 +71,11 @@ export function NewAppointmentModal({
   }, [employeeId, employees, services])
 
   const selectedService = services.find((s) => s.id === serviceId)
+  // The professional may have their own time for this service.
+  const selectedDuration = selectedService
+    ? employees.find((e) => e.id === employeeId)?.employee_services.find((es) => es.service_id === selectedService.id)?.duration_minutes
+      ?? selectedService.duration_minutes
+    : 0
 
   // Customer search
   const matchedCustomers = useMemo(() => {
@@ -112,7 +121,7 @@ export function NewAppointmentModal({
     const service = services.find((s) => s.id === serviceId)!
     const start    = zonedDateTime(date, time)
     const startISO = start.toISOString()
-    const endISO   = addMinutes(start, service.duration_minutes).toISOString()
+    const endISO   = addMinutes(start, selectedDuration || service.duration_minutes).toISOString()
 
     const { data: created, error: rpcErr } = await supabase.rpc('create_appointment_safely', {
       p_business_id:  businessId,
@@ -144,7 +153,31 @@ export function NewAppointmentModal({
   )
 
   return (
-    <Modal open={open} onClose={onClose} title="Nueva cita" size="sm">
+    <Modal open={open} onClose={onClose} title={tab === 'cita' ? 'Nueva cita' : 'Bloquear tiempo'} size="sm">
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1">
+        {([['cita', 'Cita'], ['bloqueo', 'Bloquear']] as const).map(([t, l]) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={`rounded-lg py-1.5 text-sm font-medium transition-colors ${tab === t ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'bloqueo' ? (
+        <QuickBlockForm
+          businessId={businessId}
+          employees={employees}
+          prefillDate={prefillDate}
+          prefillTime={prefillTime}
+          prefillEmployeeId={prefillEmployeeId}
+          canBlockBusiness={canBlockBusiness}
+          onDone={() => { onCreated(); onClose() }}
+        />
+      ) : (
       <div className="space-y-4">
 
         {/* Employee */}
@@ -178,7 +211,7 @@ export function NewAppointmentModal({
           {selectedService && (
             <p className="mt-1 text-xs text-zinc-500">
               Finalizará a las {
-                format(addMinutes(parse(time, 'HH:mm', new Date()), selectedService.duration_minutes), 'HH:mm')
+                format(addMinutes(parse(time, 'HH:mm', new Date()), selectedDuration), 'HH:mm')
               }
             </p>
           )}
@@ -295,6 +328,7 @@ export function NewAppointmentModal({
           </Button>
         </div>
       </div>
+      )}
     </Modal>
   )
 }

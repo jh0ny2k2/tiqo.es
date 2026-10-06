@@ -21,6 +21,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/settings':     'Configuración',
   '/dashboard/stats':        'Estadísticas',
   '/dashboard/billing':      'Plan y facturación',
+  '/dashboard/ausencias':    'Ausencias',
   '/dashboard/api':          'API',
   '/dashboard/locations/new':'Nuevo local',
 }

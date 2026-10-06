@@ -30,6 +30,13 @@ export interface Business {
   deposit_amount: number
   stripe_account_id: string | null
   stripe_charges_enabled: boolean
+  notify_new_booking: boolean
+  notify_employee_new_booking: boolean
+  ask_for_reviews: boolean
+  loyalty_enabled: boolean
+  loyalty_visits: number
+  loyalty_reward: string
+  weekly_report: boolean
   created_at: string
   updated_at: string
 }
@@ -92,6 +99,8 @@ export interface EmployeeHour {
   start_time: string
   end_time: string
   is_day_off: boolean
+  break_start: string | null
+  break_end: string | null
   created_at: string
 }
 

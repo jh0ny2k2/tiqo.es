@@ -8,13 +8,16 @@ import { EmployeeManager } from '@/components/dashboard/employee-manager'
 import { UpgradeCard } from '@/components/dashboard/upgrade-card'
 import { EmployeeAccess } from '@/components/dashboard/employee-access'
 import { EmployeeActiveToggle } from '@/components/dashboard/employee-active-toggle'
-import type { Employee } from '@/types/database'
+import { EmployeeSchedule } from '@/components/dashboard/employee-schedule'
+import type { BusinessHour, Employee, EmployeeHour } from '@/types/database'
 
 interface EmpWithServices extends Employee {
   employee_services: {
     service_id: string
-    services: { name: string } | null
+    duration_minutes: number | null
+    services: { name: string; duration_minutes: number } | null
   }[]
+  employee_hours: EmployeeHour[]
 }
 
 export default async function EmployeesPage() {
@@ -22,15 +25,15 @@ export default async function EmployeesPage() {
   const { businessId, plan } = await requireOwner()
   const membership = { business_id: businessId }
 
-  const [{ data: empsRaw }, { data: svcsRaw }, { data: invitesRaw }] = await Promise.all([
+  const [{ data: empsRaw }, { data: svcsRaw }, { data: invitesRaw }, { data: bizHoursRaw }] = await Promise.all([
     supabase
       .from('employees')
-      .select('*, employee_services(service_id, services(name))')
+      .select('*, employee_services(service_id, duration_minutes, services(name, duration_minutes)), employee_hours(*)')
       .eq('business_id', membership.business_id)
       .order('name'),
     supabase
       .from('services')
-      .select('id, name')
+      .select('id, name, duration_minutes')
       .eq('business_id', membership.business_id)
       .eq('is_active', true),
     supabase
@@ -40,10 +43,15 @@ export default async function EmployeesPage() {
       .is('accepted_at', null)
       .is('revoked_at', null)
       .gt('expires_at', new Date().toISOString()),
+    supabase
+      .from('business_hours')
+      .select('day_of_week, open_time, close_time, is_closed')
+      .eq('business_id', membership.business_id),
   ])
 
   const employees = (empsRaw ?? []) as EmpWithServices[]
-  const services  = (svcsRaw ?? []) as { id: string; name: string }[]
+  const services  = (svcsRaw ?? []) as { id: string; name: string; duration_minutes: number }[]
+  const businessHours = (bizHoursRaw ?? []) as Pick<BusinessHour, 'day_of_week' | 'open_time' | 'close_time' | 'is_closed'>[]
   const pendingInvites = new Map(
     ((invitesRaw ?? []) as { employee_id: string; email: string }[]).map((i) => [i.employee_id, i.email])
   )
@@ -156,11 +164,21 @@ export default async function EmployeesPage() {
                           className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600"
                         >
                           {es.services?.name ?? 'Servicio'}
+                          {es.duration_minutes && es.duration_minutes !== es.services?.duration_minutes && (
+                            <span className="text-zinc-500"> · {es.duration_minutes} min</span>
+                          )}
                         </span>
                       ))}
                     </div>
                   </div>
                 )}
+
+                <EmployeeSchedule
+                  employeeId={emp.id}
+                  employeeName={emp.name}
+                  hours={emp.employee_hours ?? []}
+                  businessHours={businessHours}
+                />
 
                 <EmployeeAccess
                   employeeId={emp.id}

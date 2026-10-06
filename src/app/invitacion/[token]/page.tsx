@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Scissors, Users, AlertCircle } from 'lucide-react'
+import { Users, AlertCircle } from 'lucide-react'
 import { getSessionUser } from '@/lib/supabase/server'
 import { findInvitation } from '@/lib/invitations'
 import { AcceptInvitationButton } from './accept-button'
+import { Logo } from '@/components/brand/logo'
 
 export const metadata: Metadata = { title: 'Invitación al equipo' }
 
@@ -16,10 +17,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh items-center justify-center bg-zinc-50 px-4 py-12">
       <div className="w-full max-w-sm">
         <Link href="/" className="mb-6 flex items-center justify-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900">
-            <Scissors className="h-4 w-4 text-white" />
-          </div>
-          <span className="text-xl font-bold text-zinc-900">Tiqo</span>
+          <Logo size="md" />
         </Link>
         <div className="rounded-2xl border border-zinc-100 bg-white p-6 text-center shadow-sm">{children}</div>
       </div>

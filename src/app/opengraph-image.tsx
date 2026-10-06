@@ -14,16 +14,25 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div style={{ width: 72, height: 72, borderRadius: 18, background: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#18181b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <div style={{ position: 'relative', width: 72, height: 72, borderRadius: 20, background: '#18181b', border: '2px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="39" height="39" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="6" cy="6" r="3" />
               <path d="M8.12 8.12 12 12" />
               <path d="M20 4 8.12 15.88" />
               <circle cx="6" cy="18" r="3" />
               <path d="M14.8 14.8 20 20" />
             </svg>
+            <div style={{ position: 'absolute', top: 8, right: 8, width: 12, height: 12, borderRadius: 6, background: '#f59e0b' }} />
           </div>
-          <span style={{ fontSize: 44, fontWeight: 800 }}>Tiqo</span>
+          {/* Wordmark "tiqo" with the amber i-dot (dotless ı + our dot). */}
+          <div style={{ display: 'flex', alignItems: 'flex-end', fontSize: 56, fontWeight: 800, letterSpacing: -2, lineHeight: 1 }}>
+            <span>t</span>
+            <div style={{ display: 'flex', position: 'relative' }}>
+              <span>ı</span>
+              <div style={{ position: 'absolute', top: 6, left: '50%', marginLeft: -6, width: 12, height: 12, borderRadius: 6, background: '#f59e0b' }} />
+            </div>
+            <span>qo</span>
+          </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>

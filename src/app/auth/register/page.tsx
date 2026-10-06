@@ -8,9 +8,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/client'
+import { safeRedirectPath } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Scissors, CheckCircle } from 'lucide-react'
+import { CheckCircle, Gift } from 'lucide-react'
+import { isReferralCode } from '@/lib/referral-code'
+import { Logo } from '@/components/brand/logo'
 
 const schema = z.object({
   name: z.string().min(2, 'Mínimo 2 caracteres'),
@@ -22,13 +25,19 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 interface Props {
-  searchParams: Promise<{ invite?: string; email?: string }>
+  searchParams: Promise<{ invite?: string; email?: string; ref?: string; redirectTo?: string }>
 }
 
 export default function RegisterPage({ searchParams }: Props) {
   const params = use(searchParams)
   // Invitation tokens are base64url; anything else is ignored.
   const invite = params.invite && /^[A-Za-z0-9_-]{20,100}$/.test(params.invite) ? params.invite : null
+  // Referral code from tiqo.es/r/<code> (also kept in a cookie).
+  const ref = !invite && isReferralCode(params.ref?.toLowerCase()) ? params.ref!.toLowerCase() : null
+  // Came from "Reservar" (or another page that needs an account): go back there after signing up.
+  const redirectTo = !invite ? safeRedirectPath(params.redirectTo) : null
+  const booking = redirectTo?.startsWith('/negocio/') ?? false
+  const [inviterName, setInviterName] = useState<string | null>(null)
   const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -41,7 +50,8 @@ export default function RegisterPage({ searchParams }: Props) {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { accountType: 'business', email: invite ? params.email ?? '' : '' },
+    // Someone booking is a customer, not a shop owner.
+    defaultValues: { accountType: booking ? 'customer' : 'business', email: invite ? params.email ?? '' : '' },
   })
 
   const accountType = watch('accountType')
@@ -52,6 +62,13 @@ export default function RegisterPage({ searchParams }: Props) {
   const [captchaKey, setCaptchaKey] = useState(0)
   const openedAt = useRef(0)
   useEffect(() => { openedAt.current = Date.now() }, [])
+
+  useEffect(() => {
+    if (!ref) return
+    createClient()
+      .rpc('referral_inviter_name', { p_code: ref })
+      .then(({ data }) => setInviterName((data as string | null) ?? null))
+  }, [ref])
 
   const onSubmit = async (data: FormData) => {
     setServerError(null)
@@ -69,12 +86,17 @@ export default function RegisterPage({ searchParams }: Props) {
     }
     const supabase = createClient()
 
-    const invitePath = invite ? `/invitacion/${invite}` : null
+    const invitePath = invite ? `/invitacion/${invite}` : redirectTo
     const { data: signUpData, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
-        data: { full_name: data.name, account_type: invite ? 'business' : data.accountType },
+        data: {
+          full_name: data.name,
+          account_type: invite ? 'business' : data.accountType,
+          // Survives confirming the email on another device (the cookie wouldn't).
+          ...(ref ? { referral_code: ref } : {}),
+        },
         emailRedirectTo: invitePath
           ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(invitePath)}`
           : `${window.location.origin}/auth/callback`,
@@ -110,7 +132,7 @@ export default function RegisterPage({ searchParams }: Props) {
           <p className="mt-2 text-zinc-500">
             Te hemos enviado un enlace de confirmación. Haz clic en él para activar tu cuenta.
           </p>
-          <Link href="/auth/login" className="mt-6 block text-sm font-medium text-zinc-900 hover:underline">
+          <Link href={redirectTo ? `/auth/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/auth/login'} className="mt-6 block text-sm font-medium text-zinc-900 hover:underline">
             Volver al inicio de sesión
           </Link>
         </div>
@@ -123,16 +145,27 @@ export default function RegisterPage({ searchParams }: Props) {
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900">
-              <Scissors className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-xl font-bold text-zinc-900">Tiqo</span>
+            <Logo size="md" />
           </Link>
-          <h1 className="text-2xl font-bold text-zinc-900">{invite ? 'Únete a tu equipo' : 'Crea tu cuenta'}</h1>
+          <h1 className="text-2xl font-bold text-zinc-900">{invite ? 'Únete a tu equipo' : booking ? 'Crea tu cuenta para reservar' : 'Crea tu cuenta'}</h1>
           <p className="mt-1.5 text-sm text-zinc-500">
-            {invite ? 'Crea tu cuenta para ver tu agenda y tus citas' : 'Empieza gratis, sin tarjeta de crédito'}
+            {invite
+              ? 'Crea tu cuenta para ver tu agenda y tus citas'
+              : booking
+                ? 'Es gratis y tardas un minuto. Así podrás ver, cambiar o cancelar tus citas.'
+                : 'Empieza gratis, sin tarjeta de crédito'}
           </p>
         </div>
+
+        {ref && (
+          <div className="mb-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <Gift className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <p>
+              {inviterName ? <><b>{inviterName}</b> te ha invitado a Tiqo.</> : 'Vienes invitado a Tiqo.'}{' '}
+              Al crear tu negocio tendrás <b>2 meses de prueba gratis</b> en vez de 1.
+            </p>
+          </div>
+        )}
 
         <div className="rounded-2xl border border-zinc-100 bg-white p-6 shadow-sm">
           {/* Account type selector */}
@@ -209,7 +242,12 @@ export default function RegisterPage({ searchParams }: Props) {
 
         <p className="mt-5 text-center text-sm text-zinc-500">
           ¿Ya tienes cuenta?{' '}
-          <Link href={invite ? `/auth/login?redirectTo=${encodeURIComponent(`/invitacion/${invite}`)}` : '/auth/login'} className="font-medium text-zinc-900 hover:underline">
+          <Link
+            href={invite || redirectTo
+              ? `/auth/login?redirectTo=${encodeURIComponent(invite ? `/invitacion/${invite}` : redirectTo!)}`
+              : '/auth/login'}
+            className="font-medium text-zinc-900 hover:underline"
+          >
             Inicia sesión
           </Link>
         </p>

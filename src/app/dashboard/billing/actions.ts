@@ -5,6 +5,7 @@ import { requireOwner } from '@/lib/business'
 import { getBillingSubscription } from '@/lib/billing'
 import { createServiceClient } from '@/lib/supabase/admin'
 import { appUrl, getStripe, isStripeConfigured, priceIdFor } from '@/lib/stripe'
+import type { BillingInterval } from '@/lib/plans'
 
 /** Maps a Stripe failure to a short code the billing page can explain. */
 function stripeErrorCode(err: unknown): string {
@@ -31,9 +32,9 @@ async function ensureCustomer(businessId: string, existing: string | null | unde
   return customer.id
 }
 
-export async function startCheckout(plan: 'pro' | 'business') {
+export async function startCheckout(plan: 'pro' | 'business', interval: BillingInterval = 'month') {
   const ctx = await requireOwner()
-  const priceId = priceIdFor(plan)
+  const priceId = priceIdFor(plan, interval === 'year' ? 'year' : 'month')
   if (!isStripeConfigured() || !priceId) redirect('/dashboard/billing?error=not_configured')
 
   const billing = await getBillingSubscription(ctx)
@@ -59,9 +60,16 @@ export async function startCheckout(plan: 'pro' | 'business') {
       customer: customerId,
       line_items: [{ price: priceId, quantity: 1 }],
       client_reference_id: billingBusinessId,
-      metadata: { business_id: billingBusinessId, plan },
-      subscription_data: { metadata: { business_id: billingBusinessId, plan } },
+      metadata: { business_id: billingBusinessId, plan, interval },
+      subscription_data: { metadata: { business_id: billingBusinessId, plan, interval } },
       allow_promotion_codes: true,
+      // IVA via Stripe Tax. Prices are tax-inclusive (15 € is what they pay);
+      // Stripe works out the VAT per the customer's address and puts it on the invoice.
+      automatic_tax: { enabled: true },
+      billing_address_collection: 'required',
+      // Businesses can add their NIF/CIF so the invoice is deductible.
+      tax_id_collection: { enabled: true },
+      customer_update: { address: 'auto', name: 'auto' },
       success_url: `${appUrl()}/dashboard/billing?success=1`,
       cancel_url: `${appUrl()}/dashboard/billing?cancelled=1`,
     })

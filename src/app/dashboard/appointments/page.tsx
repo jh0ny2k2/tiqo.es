@@ -3,6 +3,7 @@ import { getCurrentBusiness } from '@/lib/business'
 import { formatISO, startOfDay, endOfDay, addDays, format, isToday, isTomorrow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { StatusBadge } from '@/components/ui/badge'
+import { CustomerConfirmed } from '@/components/dashboard/customer-confirmed'
 import { Avatar } from '@/components/ui/avatar'
 import { formatPrice, formatTime, formatDuration, formatDate, inAppTz } from '@/lib/utils'
 import { AppointmentActions } from '@/components/dashboard/appointment-actions'
@@ -47,16 +48,27 @@ export default async function AppointmentsPage() {
   const from = formatISO(startOfDay(new Date(), { in: inAppTz }))
   const to   = formatISO(endOfDay(addDays(new Date(), 30, { in: inAppTz }), { in: inAppTz }))
 
-  const { data: apts } = await supabase
-    .from('appointments')
-    .select(`id, start_time, end_time, status, price, notes,
-      employees(name, avatar_url),
-      services(name, duration_minutes),
-      customers(name, email, phone)`)
-    .eq('business_id', membership.business_id)
-    .gte('start_time', from)
-    .lte('start_time', to)
-    .order('start_time')
+  const [{ data: apts }, { data: confirmedRows }] = await Promise.all([
+    supabase
+      .from('appointments')
+      .select(`id, start_time, end_time, status, price, notes,
+        employees(name, avatar_url),
+        services(name, duration_minutes),
+        customers(name, email, phone)`)
+      .eq('business_id', membership.business_id)
+      .gte('start_time', from)
+      .lte('start_time', to)
+      .order('start_time'),
+    // Appointments the customer confirmed from the reminder (✓).
+    supabase
+      .from('appointments')
+      .select('id')
+      .eq('business_id', membership.business_id)
+      .gte('start_time', from)
+      .lte('start_time', to)
+      .not('customer_confirmed_at', 'is', null),
+  ])
+  const customerConfirmed = new Set(((confirmedRows ?? []) as { id: string }[]).map((r) => r.id))
 
   const appointments = (apts ?? []) as unknown as AptRow[]
   const groups = groupByDay(appointments)
@@ -166,6 +178,7 @@ export default async function AppointmentsPage() {
 
                         <div className="flex flex-col items-end gap-1.5 shrink-0">
                           <StatusBadge status={apt.status as AppointmentStatus} />
+                          {customerConfirmed.has(apt.id) && <CustomerConfirmed compact />}
                           <span className="text-sm font-bold text-zinc-900">{formatPrice(apt.price)}</span>
                         </div>
 

@@ -4,6 +4,7 @@ import { requireOwner } from '@/lib/business'
 import { hasFeature } from '@/lib/plans'
 import { formatPrice } from '@/lib/utils'
 import { UpgradeCard } from '@/components/dashboard/upgrade-card'
+import { OccupancyHeatmap, ReturningCustomers, type MonthRow, type OccupancyRow } from '@/components/dashboard/stats-charts'
 import { cn } from '@/lib/utils'
 
 interface AptRow {
@@ -82,7 +83,7 @@ export default async function StatsPage() {
         <UpgradeCard
           feature="advanced_stats"
           title="Entiende cómo va tu negocio"
-          description="Ingresos de los últimos 30 días comparados con el mes anterior, servicios y profesionales que más facturan, horas punta y tasa de clientes que no se presentan."
+          description="Ingresos de los últimos 30 días comparados con el mes anterior, servicios y profesionales que más facturan, ocupación de cada franja, clientes que repiten y tasa de clientes que no se presentan."
         />
         <div aria-hidden className="pointer-events-none grid select-none gap-4 opacity-40 blur-[2px] sm:grid-cols-2 lg:grid-cols-4">
           {['Ingresos', 'Citas', 'No presentados', 'Ticket medio'].map((l) => (
@@ -101,7 +102,8 @@ export default async function StatsPage() {
   const periodStart = now - PERIOD_DAYS * DAY_MS
   const prevStart = now - 2 * PERIOD_DAYS * DAY_MS
 
-  const [{ data: aptsRaw }, { data: bizRaw }, { count: newCustomers }, { count: prevCustomers }] = await Promise.all([
+  const dateKey = (t: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(t))
+  const [{ data: aptsRaw }, { data: bizRaw }, { count: newCustomers }, { count: prevCustomers }, occRes, monthsRes, repeatRes] = await Promise.all([
     supabase
       .from('appointments')
       .select('start_time, status, price, services(name), employees(name)')
@@ -115,6 +117,10 @@ export default async function StatsPage() {
       .eq('business_id', businessId)
       .gte('created_at', new Date(prevStart).toISOString())
       .lt('created_at', new Date(periodStart).toISOString()),
+    // Last 30 full days (today is still in progress).
+    supabase.rpc('business_occupancy', { bid: businessId, p_from: dateKey(now - PERIOD_DAYS * DAY_MS), p_to: dateKey(now - DAY_MS) }),
+    supabase.rpc('business_customer_months', { bid: businessId, p_months: 6 }),
+    supabase.rpc('business_repeat_rate', { bid: businessId }),
   ])
 
   const timeZone = (bizRaw as { timezone: string } | null)?.timezone ?? 'Europe/Madrid'
@@ -141,16 +147,9 @@ export default async function StatsPage() {
   }
   const maxDay = Math.max(1, ...days.map((d) => d.revenue))
 
-  // Busiest hours
-  const hourFmt = new Intl.DateTimeFormat('es-ES', { timeZone, hour: 'numeric', hourCycle: 'h23' })
-  const hours = new Map<number, number>()
-  for (const r of current) {
-    if (r.status === 'cancelled') continue
-    const h = Number(hourFmt.format(new Date(r.start_time)))
-    hours.set(h, (hours.get(h) ?? 0) + 1)
-  }
-  const hourRange = Array.from({ length: 14 }, (_, i) => i + 8)
-  const maxHour = Math.max(1, ...hourRange.map((h) => hours.get(h) ?? 0))
+  const occRows = (occRes.data ?? []) as OccupancyRow[]
+  const months = (monthsRes.data ?? []) as MonthRow[]
+  const repeat = ((Array.isArray(repeatRes.data) ? repeatRes.data[0] : repeatRes.data) ?? null) as { eligible: number; returned: number } | null
 
   const topServices = rank(current, (r) => one(r.services)?.name ?? null)
   const topEmployees = rank(current, (r) => one(r.employees)?.name ?? null)
@@ -162,6 +161,7 @@ export default async function StatsPage() {
     { label: 'Clientes nuevos', value: String(newCustomers ?? 0), change: pctChange(newCustomers ?? 0, prevCustomers ?? 0), icon: UserPlus, good: 'up' as const },
     { label: 'Ticket medio', value: formatPrice(cur.avgTicket), change: pctChange(cur.avgTicket, prev.avgTicket), icon: Receipt, good: 'up' as const },
   ]
+
 
   return (
     <div className="space-y-5 pb-24 lg:pb-6">
@@ -225,29 +225,14 @@ export default async function StatsPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-2">
         <RankCard title="Servicios que más facturan" rows={topServices} />
         <RankCard title="Profesionales" rows={topEmployees} />
 
-        {/* Busiest hours */}
-        <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
-          <p className="mb-4 font-semibold text-zinc-900">Horas punta</p>
-          <div className="space-y-1.5">
-            {hourRange.map((h) => {
-              const c = hours.get(h) ?? 0
-              return (
-                <div key={h} className="flex items-center gap-2 text-xs">
-                  <span className="w-10 tabular-nums text-zinc-500">{String(h).padStart(2, '0')}:00</span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
-                    <div className="h-full rounded-full bg-amber-400" style={{ width: `${(c / maxHour) * 100}%` }} />
-                  </div>
-                  <span className="w-6 text-right tabular-nums text-zinc-500">{c}</span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
       </div>
+
+      <OccupancyHeatmap rows={occRows} />
+      <ReturningCustomers months={months} repeat={repeat} />
     </div>
   )
 }

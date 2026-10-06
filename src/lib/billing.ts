@@ -18,7 +18,8 @@ export async function getBillingSubscription(ctx: CurrentBusiness): Promise<Bill
   const supabase = await createClient()
   const { data } = await supabase
     .from('subscriptions')
-    .select('business_id, plan, status, current_period_end, stripe_customer_id, stripe_subscription_id')
+    // '*' so the page keeps working before the billing_interval column (020) exists.
+    .select('*')
     .in('business_id', ownedIds)
 
   const rows = (data ?? []) as BillingSubscription[]
