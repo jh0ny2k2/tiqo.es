@@ -515,8 +515,8 @@ export default function LandingPage() {
 
       {/* ── Footer ── */}
       <footer className="border-t border-zinc-100 px-4 py-14">
-        <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-2">
+        <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="sm:col-span-3 lg:col-span-2">
             <Logo />
             <p className="mt-3 max-w-xs text-sm text-zinc-500">
               Reservas online y gestión de agenda para barberías, peluquerías y negocios con cita.
